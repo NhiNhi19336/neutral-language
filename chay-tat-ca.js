@@ -66,7 +66,7 @@ thử("thứ tự phép tính, số âm", () => bằng(g["tính"](7, 2), ((7 + 2
 thử("hàm gọi lại chính nó", () => bằng(g["fibĐệQuy"](20), 6765));
 thử("câu gõ kiểu tổ hợp (NFD)", () => bằng(chạy(biênDịch("hàm tăng(a) { trả_về a + 1 }".normalize("NFD"), vi).byte)["tăng"](1), 2));
 thử("báo lỗi biến chưa khai báo", () => phảiLỗi(() => biênDịch("hàm x(a) { trả_về b }", vi), 'chưa có biến "b"'));
-thử("báo lỗi khai báo biến hai lần", () => phảiLỗi(() => biênDịch("hàm x(a) { biến a = 1 }", vi), "đã có rồi"));
+thử("báo lỗi khai báo biến hai lần", () => phảiLỗi(() => biênDịch("hàm x(a) { biến a = 1 }", vi), "đã có trong khối này rồi"));
 thử("báo lỗi gọi sai số đối", () => phảiLỗi(() => biênDịch("hàm x(a) { trả_về x(1, 2) }", vi), "cần 1 đối"));
 thử("báo lỗi ký tự lạ", () => phảiLỗi(() => biênDịch("hàm x(a) { trả_về a @ 1 }", vi), 'ký tự lạ "@"'));
 thử("báo lỗi thiếu ngoặc", () => phảiLỗi(() => biênDịch("hàm x(a) { trả_về a", vi), 'thiếu "}"'));
@@ -143,6 +143,30 @@ console.log("10. Tên trung lập (@số lệnh)");
   thử("câu viết hoàn toàn bằng @, không gói nào", () => bằng(chạy(biênDịch("@0:1 h(x) { @0:2 y = x * 2\n @15 @4.127 (y > 10) { y } @5 { 0 } }", {}).byte).h(21), 42));
   thử("chay.js chạy tệp vi-du/cong.so.lenh viết bằng @", () => node("chay.js", "vi-du/cong.so.lenh", "cộng", "40", "2").includes("= 42"));
   thử("chay.js --doc @ in chỉ bằng số lệnh", () => { const ra = node("chay.js", "vi-du/lon-nhat.vi.lenh", "--doc", "@"); return ra.includes("@0:1 lớnNhất 2") && ra.includes("@4.127") || ra; });
+}
+
+console.log("11. Rà soát mã máy và lỗi lúc chạy");
+{
+  const { đốiSố, lỗiChạy } = require("./ghep.js");
+  const tầng1 = (câu, h, ...đ) => chạy(biênDịch(câu, vi).byte)[h](...đ);
+  thử("thu-ngau-nhien.js: mã máy khớp bản tính lại bằng JavaScript", () => { const ra = node("thu-ngau-nhien.js"); return / 0 hỏng/.test(ra) || ra; });
+  thử("cùng tên biến ở hai nhánh nếu / không_thì", () => bằng([1, -1].map(n => tầng1("hàm f(a) { biến s = 0\n nếu (a > 0) { biến y = 10; s = y } không_thì { biến y = 20; s = y }\n trả_về s }", "f", n)), [10, 20]));
+  thử("biến trong khối không dùng được ngoài khối", () => phảiLỗi(() => biênDịch("hàm g(a) { nếu (a > 0) { biến y = 1 }\n trả_về y }", vi), 'chưa có biến "y"'));
+  thử("khối trong che biến ngoài, ra khỏi khối thì biến ngoài còn nguyên", () => bằng(tầng1("hàm f(a) { biến x = 1\n nếu (a) { biến x = 5; a = x }\n trả_về x * 100 + a }", "f", 1), 105));
+  thử("-(-2147483648) quay vòng như i32, không báo lỗi", () => bằng(tầng1("hàm f() { trả_về -(-2147483648) }", "f"), -2147483648));
+  thử("số -2147483648 viết thẳng vẫn đúng", () => bằng(tầng1("hàm f() { trả_về -2147483648 }", "f"), -2147483648));
+  thử("chia lấy phần nguyên theo dấu (-7 / 2 = -3, -7 % 2 = -1)", () => bằng(tầng1("hàm f(a, b) { trả_về a / b * 10 + a % b }", "f", -7, 2), -31));
+  thử("đối số: báo thiếu đối", () => phảiLỗi(() => đốiSố(["7"], 2, "chia"), "cần 2 đối, đưa 1"));
+  thử("đối số: báo chữ không phải số", () => phảiLỗi(() => đốiSố(["7", "abc"], 2, "chia"), 'là "abc"'));
+  thử("đối số: báo số ngoài i32", () => phảiLỗi(() => đốiSố(["2147483648"], 1, "f"), "cần số nguyên"));
+  thử("đối số: đọc đúng số âm và số biên", () => bằng(đốiSố([" -2147483648", "2147483647 "], 2, "f"), [-2147483648, 2147483647]));
+  const bẫy = (câu, h, ...đ) => { try { tầng1(câu, h, ...đ); } catch (e) { return lỗiChạy(e); } return "không bẫy"; };
+  thử("lỗi chạy: chia cho 0", () => bằng(bẫy("hàm f(a) { trả_về 1 / a }", "f", 0), "chia cho 0"));
+  thử("lỗi chạy: chia lấy dư cho 0", () => bằng(bẫy("hàm f(a) { trả_về 1 % a }", "f", 0), "chia cho 0"));
+  thử("lỗi chạy: -2147483648 / -1", () => bằng(bẫy("hàm f(a, b) { trả_về a / b }", "f", -2147483648, -1), "tràn số: -2147483648 chia -1 không ra số i32"));
+  thử("lỗi chạy: đệ quy không dừng", () => bằng(bẫy("hàm f(a) { trả_về f(a + 1) }", "f", 0), "gọi hàm lồng nhau quá sâu (đệ quy không dừng?)"));
+  thử("chay.js báo đối sai bằng tiếng Việt", () => phảiLỗi(() => execFileSync(process.execPath, ["chay.js", "vi-du/lon-nhat.vi.lenh", "lớnNhất", "7"], { cwd: thư, encoding: "utf8", stdio: "pipe" }), 'Hàm "lớnNhất" cần 2 đối, đưa 1'));
+  thử("đọc mã máy có nhập hàm từ ngoài: báo rõ, không đọc sai", () => phảiLỗi(() => tháo(đọcMãMáy("00 61 73 6D 01 00 00 00 01 04 01 60 00 00 02 07 01 01 6D 01 66 00 00")), "nhập hàm từ ngoài"));
 }
 
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);

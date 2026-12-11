@@ -45,6 +45,8 @@ chay.js       chạy bài của bạn:  node chay.js vi-du/giai-thua-fib.vi.cau 
                 node chay.js vi-du/lon-nhat.vi.lenh --doc @   (in chỉ bằng số lệnh, không tiếng nào)
                 node chay.js bai.hex   (mã máy viết bằng hex hoặc bit, tệp .hex/.bit, đọc ngược ra chữ)
 chay-tat-ca.js  chạy mọi bài thử, in đạt / hỏng
+thu-ngau-nhien.js  rà mã máy: hàng nghìn biểu thức và câu lệnh ngẫu nhiên (hạt giống cố định),
+                so kết quả với bản tính lại bằng JavaScript theo phép tính 32 bit
 choi-thu.html   trang chạy thử: mở bằng trình duyệt, gõ câu bằng 13 tiếng, chạy ngay,
                 xem tầng 3 và mã máy (hex/bit), dán mã máy để đọc ngược. Không cần mạng.
 trang-mau.html  khuôn của trang; tao-trang.js nhúng ghep.js, cau.js, goi/ vào để ra choi-thu.html
@@ -62,7 +64,9 @@ Nhật ký
 - Ngày 3 (11/12/2026): ghi nguyên tắc lên đầu; tên trung lập @số cho từ gói chưa có;
   thêm 8 gói: zh (Trung), ar (Ả Rập), hi (Hindi), ru (Nga), id (Indonesia),
   pt (Bồ Đào Nha, Brasil), de (Đức), es (Tây Ban Nha), tổng 13 tiếng; bài mẫu cho mỗi tiếng;
-  trang chạy thử 13 thẻ tiếng.
+  trang chạy thử 13 thẻ tiếng. Rà mã máy bằng phép thử ngẫu nhiên; sửa 3 lỗi nó tìm ra:
+  -(-2147483648) báo lỗi thay vì quay vòng, biến trùng tên ở hai khối khác nhau bị báo trùng,
+  đối số sai (chữ, thiếu, quá lớn) bị lặng lẽ đổi thành 0. Lỗi lúc chạy báo bằng tiếng Việt.
 - Việc kế: chuỗi và mảng (bộ nhớ), số thực (f64), in ra màn hình (nhập hàm từ ngoài),
   thêm gói tiếng khác (ai cũng thêm được, xem bên dưới).
 
@@ -87,13 +91,16 @@ Câu (tầng 1)
   }
   hàm lớnNhất(x, y) { trả_về nếu (x > y) { x } không_thì { y } }
 
-  - biến x = ...      khai báo biến (chỉ số nguyên 32 bit)
+  - biến x = ...      khai báo biến (chỉ số nguyên 32 bit); biến sống trong khối { } chứa nó,
+                      nên hai nhánh nếu / không_thì dùng chung một tên được
   - x = ...           gán lại (gán được cả tham số)
   - nếu (...) { } không_thì { }        không_thì nếu ... cũng được
   - nếu (...) { a } không_thì { b }    dùng như một giá trị
   - khi (...) { }     vòng lặp
   - trả_về ...        hàm chưa trả gì thì trả 0
   - phép tính: + - * / %   so sánh: == != < > <= >= (ra 1 hoặc 0)
+  - số 32 bit có dấu, tràn thì quay vòng; / bỏ phần lẻ về phía 0 (-7 / 2 = -3);
+    chia cho 0, hay -2147483648 / -1, thì dừng và báo lỗi
   - gọi hàm: tên(đối, ...), gọi được hàm khai báo sau, gọi lại chính nó
   - ; giữa các lệnh là tùy chọn; // là chú thích
 
@@ -183,6 +190,10 @@ Những gì ngày 2 và 3 đã đổi trong file cũ
   so byte, rồi đọc ngược bằng mọi gói và bằng @. trang-mau.html: 13 thẻ tiếng theo thứ tự
   en, vi, zh, ar, hi, ru, ja, ko, id, pt, fr, de, es; ô mã để dir="ltr" cho tiếng viết từ
   phải sang trái. chay-tat-ca.js: thêm bài thử cho các gói mới, tên @ và trang chạy thử.
+- Ngày 3, rà soát: cau.js có phạm vi biến theo khối và sửa dấu trừ trước số âm nhất;
+  ghep.js thêm đốiSố() (kiểm đối số) và lỗiChạy() (lỗi lúc chạy bằng lời thường), tháo()
+  báo rõ khi mô-đun có nhập hàm từ ngoài; chay.js và trang chạy thử dùng hai hàm đó.
+  Thêm thu-ngau-nhien.js.
 
 
 Giấy phép: MIT (xem LICENSE).

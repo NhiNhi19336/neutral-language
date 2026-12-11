@@ -9,7 +9,7 @@
 // Loại tệp:  .cau = câu (tầng 1)   .wasm = byte   .hex / .bit = mã máy viết bằng chữ số   còn lại = lệnh chữ (tầng 3)
 // Mã máy đưa vào thì được đọc ngược ra chữ (mặc định gói vi, đổi bằng --doc).
 const fs = require("fs");
-const { ghép, nạpGói, góiCóSẵn, đọcNgược, đọcMãMáy, tháo, hex, bit, chạy, chuẩn } = require("./ghep.js");
+const { đốiSố, lỗiChạy, ghép, nạpGói, góiCóSẵn, đọcNgược, đọcMãMáy, tháo, hex, bit, chạy, chuẩn } = require("./ghep.js");
 const { biênDịch } = require("./cau.js");
 const lấyGói = g => g === "@" ? {} : nạpGói(g);       // "@" = không gói nào, mọi nghĩa hiện bằng số lệnh
 
@@ -36,9 +36,11 @@ try {
   if (tệpRa) { fs.writeFileSync(tệpRa, byte); console.log(`Đã ghi ${byte.length} byte vào ${tệpRa}`); }
   if (chỉMãMáy) { console.log(`${byte.length} byte\nhex: ${hex(byte)}\nbit: ${bit(byte)}`); }
   else if (tênHàm) {
-    const f = chạy(byte)[chuẩn(tênHàm)];
-    if (!f) throw new Error(`Không có hàm "${tênHàm}" (có: ${tháo(byte).map(h => h.tên).join(", ")})`);
-    console.log(`${tênHàm}(${số.join(", ")}) =`, f(...số.map(Number)));
+    const f = chạy(byte)[chuẩn(tênHàm)], h = tháo(byte).find(x => x.tên === chuẩn(tênHàm));
+    if (!f || !h) throw new Error(`Không có hàm "${tênHàm}" (có: ${tháo(byte).map(h => h.tên).join(", ")})`);
+    const đối = đốiSố(số, h.thamSố, tênHàm);
+    let kq; try { kq = f(...đối); } catch (e) { throw new Error("khi chạy: " + lỗiChạy(e)); }
+    console.log(`${tênHàm}(${đối.join(", ")}) =`, kq);
   } else if (!tệpRa) {
     const gốc = tênGói === "mã máy" ? "vi" : tênGói;
     console.log(`gói: ${tênGói} | ${byte.length} byte | hàm: ${tháo(byte).map(h => `${h.tên}(${h.thamSố})`).join(", ")}`);

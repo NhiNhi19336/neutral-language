@@ -1,0 +1,124 @@
+// Rà soát mã máy bằng phép thử ngẫu nhiên (cùng một hạt giống nên lần nào cũng ra như nhau).
+// So kết quả của mã máy với một bản tính lại bằng JavaScript theo đúng phép tính số nguyên 32 bit.
+// Chạy:  node thu-ngau-nhien.js        (in số phép thử và số hỏng; có hỏng thì thoát với mã 1)
+const fs = require("fs"), path = require("path");
+const G = require("./ghep.js"), C = require("./cau.js");
+
+let hỏng = 0, đếm = 0, bẫyKhớp = 0;
+const báo = (...a) => { hỏng++; if (hỏng <= 10) console.log("HỎNG:", ...a); };
+let hạt = 12345;                                         // bộ sinh số giả ngẫu nhiên có hạt giống cố định
+const r = () => (hạt = (Math.imul(hạt, 1103515245) + 12345) >>> 0) / 4294967296;
+const ri = (a, b) => a + Math.floor(r() * (b - a + 1));
+const vi = G.nạpGói("vi");
+const gói = Object.fromEntries(G.góiCóSẵn().map(g => [g, G.nạpGói(g)]));
+
+// 1. LEB128: so với một cách tính độc lập bằng BigInt, rồi để chính WebAssembly đọc lại
+const ulebMẫu = v => { let x = BigInt(v), o = []; do { let b = Number(x & 0x7fn); x >>= 7n; if (x) b |= 0x80; o.push(b); } while (x); return o; };
+const slebMẫu = v => { let x = BigInt(v), o = []; for (;;) { let b = Number(x & 0x7fn); x >>= 7n;
+  const xong = (x === 0n && !(b & 0x40)) || (x === -1n && (b & 0x40)); if (!xong) b |= 0x80; o.push(b); if (xong) return o; } };
+const biên = [0, 1, -1, 63, 64, -64, -65, 127, 128, -128, -129, 8191, 8192, -8192, -8193, 1048575, 1048576,
+  268435455, 268435456, -268435456, -268435457, 2147483647, -2147483648];
+const sốThử = [...biên, ...Array.from({ length: 5000 }, () => (r() * 2 ** 32) | 0)];
+for (const v of sốThử) {
+  đếm++;
+  const a = [...G.sleb(v)];
+  if (a.join() !== slebMẫu(v).join()) báo("sleb", v);
+  if (G.đọcSleb(a, 0)[0] !== v) báo("đọcSleb", v);
+  if (v >= 0 && [...G.uleb(v)].join() !== ulebMẫu(v).join()) báo("uleb", v);
+}
+for (const v of [4294967295, 2147483648]) if ([...G.uleb(v)].join() !== ulebMẫu(v).join()) báo("uleb", v);
+for (const v of sốThử.slice(0, 1000)) { đếm++; const kq = G.chạy(G.ghép(`hàm f 0\n  nạp ${v}\n  hết`, vi)).f(); if (kq !== v) báo("nạp", v, kq); }
+
+// 2. Biểu thức ngẫu nhiên: thứ tự ưu tiên, dấu trừ, so sánh, nếu dùng như giá trị, bẫy chia 0 và tràn
+const I = x => x | 0, BẪY = Symbol("bẫy");
+const tính = {
+  "+": (a, b) => I(a + b), "-": (a, b) => I(a - b), "*": (a, b) => Math.imul(a, b),
+  "/": (a, b) => b === 0 || (a === -2147483648 && b === -1) ? BẪY : I(a / b),
+  "%": (a, b) => b === 0 ? BẪY : a === -2147483648 && b === -1 ? 0 : I(a % b),
+  "==": (a, b) => +(a === b), "!=": (a, b) => +(a !== b), "<": (a, b) => +(a < b), ">": (a, b) => +(a > b),
+  "<=": (a, b) => +(a <= b), ">=": (a, b) => +(a >= b),
+};
+const sốNN = () => [0, 1, -1, 2, 7, -3, 2147483647, -2147483648, ri(-1000, 1000), ri(-2147483648, 2147483647)][ri(0, 9)];
+function cây(sâu) {
+  const k = sâu <= 0 ? ri(0, 1) : ri(0, 5);
+  if (k === 0) { const n = sốNN(); return { t: n < 0 ? `(${n})` : `${n}`, f: () => n }; }
+  if (k === 1) { const v = "abc"[ri(0, 2)]; return { t: v, f: e => e[v] }; }
+  if (k === 2) { const x = cây(sâu - 1); return { t: `-(${x.t})`, f: e => { const a = x.f(e); return a === BẪY ? BẪY : I(-a); } }; }
+  if (k === 3) { const c = cây(sâu - 1), x = cây(sâu - 1), y = cây(sâu - 1);
+    return { t: `nếu (${c.t}) { ${x.t} } không_thì { ${y.t} }`, f: e => { const q = c.f(e); return q === BẪY ? BẪY : q ? x.f(e) : y.f(e); } }; }
+  const ds = Object.keys(tính), op = ds[ri(0, ds.length - 1)], x = cây(sâu - 1), y = cây(sâu - 1);
+  return { t: `(${x.t} ${op} ${y.t})`, f: e => { const a = x.f(e); if (a === BẪY) return BẪY; const b = y.f(e); return b === BẪY ? BẪY : tính[op](a, b); } };
+}
+function phẳng() {                                       // không ngoặc: * / % phải làm trước + -
+  const n = ri(2, 6), bến = [], dấu = [];
+  for (let k = 0; k < n; k++) bến.push("abc"[ri(0, 2)]);
+  for (let k = 1; k < n; k++) dấu.push("+-*/%"[ri(0, 4)]);
+  const t = bến.map((v, k) => (k ? ` ${dấu[k - 1]} ` : "") + v).join("");
+  const f = e => { const ds = [e[bến[0]]], cộngTrừ = [];
+    for (let k = 1; k < n; k++) { const o = dấu[k - 1], v = e[bến[k]];
+      if ("*/%".includes(o)) { const q = tính[o](ds.pop(), v); if (q === BẪY) return BẪY; ds.push(q); } else { cộngTrừ.push(o); ds.push(v); } }
+    let kq = ds[0]; cộngTrừ.forEach((o, k) => { kq = tính[o](kq, ds[k + 1]); }); return kq; };
+  return { t, f };
+}
+const đổiCâu = (câu, g) => { let s = câu;
+  for (const [l, m] of [[0, 1], [0, 2], [1, [4, 127]], [1, 5], [1, 15], [2, 1]]) s = s.split(G.từCủa(vi, l, m)).join(G.từCủa(gói[g], l, m));
+  return s; };
+function kiểm(câu, mẫu, sinhĐối, lần, tên = "f") {
+  let byte;
+  try { byte = C.biênDịch(câu, vi).byte; } catch (e) { return báo("không biên dịch được", câu, e.message); }
+  if (!WebAssembly.validate(byte)) return báo("mã máy không hợp lệ", câu);
+  if (r() < 0.1) for (const g of [...Object.keys(gói), "@"]) {   // một phần mười số bài: thử đủ 13 tiếng và @
+    const gg = g === "@" ? {} : gói[g];
+    if (g !== "@" && !G.giống(C.biênDịch(đổiCâu(câu, g), gg).byte, byte)) báo("khác byte ở gói", g, câu);
+    if (!G.giống(G.ghép(G.đọcNgược(byte, gg), gg), byte)) báo("đọc ngược rồi ghép lại không khớp ở", g, câu);
+  }
+  const f = G.chạy(byte)[tên];
+  for (let q = 0; q < lần; q++) {
+    đếm++;
+    const đối = sinhĐối(), mong = mẫu(...đối);
+    let được; try { được = f(...đối); } catch { được = BẪY; }
+    if (mong === BẪY && được === BẪY) bẫyKhớp++;
+    else if (được !== mong) báo(câu.replace(/\s+/g, " "), JSON.stringify(đối), "mong", String(mong), "được", String(được));
+  }
+}
+for (let k = 0; k < 600; k++) {
+  const x = k % 3 === 0 ? phẳng() : cây(ri(1, 4));
+  kiểm(`hàm f(a, b, c) {\n  trả_về ${x.t}\n}`, (a, b, c) => x.f({ a, b, c }), () => [sốNN(), sốNN(), sốNN()], 6);
+}
+
+// 3. Câu lệnh ngẫu nhiên: biến trong khối, nếu / không_thì, vòng khi, gán
+function lệnhNN(sâu) {
+  const k = sâu <= 0 ? ri(0, 1) : ri(0, 3);
+  const bt = () => { const x = cây(1); return x.t.includes("/") || x.t.includes("%") ? { t: "a", f: e => e.a } : x; };
+  if (k === 0) { const x = bt(), op = "+-*"[ri(0, 2)]; return { t: `s = s ${op} ${x.t}`, f: e => { e.s = tính[op](e.s, x.f(e)); } }; }
+  if (k === 1) { const x = bt(); return { t: `b = ${x.t}`, f: e => { e.b = x.f(e); } }; }
+  if (k === 2) {                                          // cùng tên t ở cả hai nhánh: mỗi nhánh một khối riêng
+    const c = bt(), x = bt(), y = bt(), trong = lệnhNN(sâu - 1);
+    return { t: `nếu (${c.t}) { biến t = ${x.t}; s = s + t; ${trong.t} } không_thì { biến t = ${y.t}; s = s - t }`,
+      f: e => { if (c.f(e)) { e.s = tính["+"](e.s, x.f(e)); trong.f(e); } else e.s = tính["-"](e.s, y.f(e)); } };
+  }
+  const n = ri(0, 4), trong = lệnhNN(sâu - 1);
+  return { t: `nếu (1) { biến j = 0; khi (j < ${n}) { ${trong.t}; j = j + 1 } }`, f: e => { for (let j = 0; j < n; j++) trong.f(e); } };
+}
+for (let k = 0; k < 300; k++) {
+  const ds = Array.from({ length: ri(1, 4) }, () => lệnhNN(ri(0, 3)));
+  const thân = ds.map(l => l.t).join("\n  ");
+  kiểm(`hàm f(a, b, c) {\n  biến s = c\n  ${thân}\n  trả_về s + b\n}`,
+    (a, b, c) => { const e = { a, b, c, s: c }; ds.forEach(l => l.f(e)); return I(e.s + e.b); }, () => [sốNN(), sốNN(), sốNN()], 4);
+}
+
+// 4. Bài mẫu của mọi tiếng: so với bản tính tay trên nhiều đầu vào (cả khi tràn số 32 bit)
+const giaiThừa = n => { let kq = 1; while (n > 1) { kq = Math.imul(kq, n); n--; } return kq; };
+const fib = n => { let a = 0, b = 1; for (let i = 0; i < n; i++) [a, b] = [b, I(a + b)]; return a; };
+const thưMục = path.join(__dirname, "vi-du");
+for (const tệp of fs.readdirSync(thưMục).filter(t => t.startsWith("giai-thua-fib.") && t.endsWith(".cau"))) {
+  const g = tệp.split(".")[1], câu = fs.readFileSync(path.join(thưMục, tệp), "utf8");
+  const xuất = G.chạy(C.biênDịch(câu, gói[g]).byte), tên = Object.keys(xuất);
+  if (tên.length !== 3) { báo(tệp, "cần 3 hàm, có", tên.length); continue; }
+  const [gt, fb, ln] = tên.map(t => xuất[t]);
+  for (let n = -3; n <= 40; n++) { đếm += 2; if (gt(n) !== giaiThừa(n)) báo(tệp, "giai thừa", n); if (fb(n) !== fib(n)) báo(tệp, "fib", n); }
+  for (let q = 0; q < 50; q++) { đếm++; const x = sốNN(), y = sốNN(); if (ln(x, y) !== Math.max(x, y)) báo(tệp, "lớn nhất", x, y); }
+}
+
+console.log(`${đếm} phép thử, ${bẫyKhớp} lần bẫy (chia 0, tràn) báo đúng, ${hỏng} hỏng`);
+if (hỏng) process.exit(1);

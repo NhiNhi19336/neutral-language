@@ -64,7 +64,10 @@ function phânTích(tk) {
     const t = xem();
     if (!t) throw new Error(`${chỗ()}: câu kết thúc giữa chừng`);
     if (t.k === "số") { lấy(); return { số: t.v }; }
-    if (là("-")) { lấy(); const x = đơn(); return "số" in x ? { số: -x.số } : { op: "-", trái: { số: 0 }, phải: x }; }
+    if (là("-")) {                                    // -5 là một số; -(x) là 0 - x (tràn thì quay vòng như i32)
+      lấy(); if (xem() && xem().k === "số") return { số: -lấy().v };
+      return { op: "-", trái: { số: 0 }, phải: đơn() };
+    }
     if (là("(")) { lấy(); const x = biểuThức(); cần(")"); return x; }
     if (làKhóa("nếu")) {
       lấy(); cần("("); const đk = biểuThức(); cần(")");
@@ -75,7 +78,7 @@ function phânTích(tk) {
     }
     if (t.k === "tên") {
       lấy();
-      if (!là("(")) return { tên: t.v };
+      if (!là("(")) return { tên: t.v, dòng: t.dòng };
       lấy(); const đối = [];
       while (!là(")")) { đối.push(biểuThức()); if (là(",")) lấy(); else break; }
       cần(")"); return { gọi: t.v, đối, dòng: t.dòng };
@@ -139,21 +142,27 @@ function sinh(dsHàm, gói) {
   const sốThamSố = new Map(dsHàm.map(h => [h.tên, h.thamSố.length]));
   const ra = [];
   for (const h of dsHàm) {
-    const chỗBiến = new Map(); h.thamSố.forEach((t, k) => {
-      if (chỗBiến.has(t)) throw new Error(`Hàm "${h.tên}": tham số "${t}" bị lặp`);
-      chỗBiến.set(t, k);
+    // Phạm vi theo khối: biến khai báo trong { } chỉ sống trong khối đó, khối khác dùng lại tên được
+    const phạmVi = [new Map()]; let sốChỗ = 0;
+    h.thamSố.forEach(t => {
+      if (phạmVi[0].has(t)) throw new Error(`Hàm "${h.tên}": tham số "${t}" bị lặp`);
+      phạmVi[0].set(t, sốChỗ++);
     });
     const dòng = []; let thụt = 1;
     const viết = s => dòng.push("  ".repeat(thụt) + s);
     const mở = s => { viết(s); thụt++; }, đóng = () => { thụt--; viết(W.hết); };
-    const tìm = (tên, d) => { if (!chỗBiến.has(tên)) throw new Error(`Dòng ${d ?? "?"}: hàm "${h.tên}" chưa có biến "${tên}"`); return chỗBiến.get(tên); };
+    const tìm = (tên, d) => {
+      for (let k = phạmVi.length - 1; k >= 0; k--) if (phạmVi[k].has(tên)) return phạmVi[k].get(tên);
+      throw new Error(`Dòng ${d ?? "?"}: hàm "${h.tên}" chưa có biến "${tên}"`);
+    };
+    const trongKhối = ds => { phạmVi.push(new Map()); ds.forEach(lệnh); phạmVi.pop(); };
 
     const bt = n => {
       if ("số" in n) {
         if (!Number.isInteger(n.số) || n.số < -2147483648 || n.số > 2147483647) throw new Error(`Số ${n.số} vượt quá i32`);
         viết(`${W.nạp} ${n.số}`);
       }
-      else if ("tên" in n) viết(`${W.lấy} ${tìm(n.tên)}`);
+      else if ("tên" in n) viết(`${W.lấy} ${tìm(n.tên, n.dòng)}`);
       else if ("gọi" in n) {
         if (!sốThamSố.has(n.gọi)) throw new Error(`Dòng ${n.dòng}: không có hàm "${n.gọi}"`);
         if (sốThamSố.get(n.gọi) !== n.đối.length) throw new Error(`Dòng ${n.dòng}: hàm "${n.gọi}" cần ${sốThamSố.get(n.gọi)} đối, đưa ${n.đối.length}`);
@@ -164,20 +173,21 @@ function sinh(dsHàm, gói) {
     };
     const lệnh = l => {
       if ("khaiBáo" in l) {
-        if (chỗBiến.has(l.khaiBáo)) throw new Error(`Dòng ${l.dòng}: biến "${l.khaiBáo}" đã có rồi`);
-        bt(l.giáTrị); chỗBiến.set(l.khaiBáo, chỗBiến.size); viết(`${W.gán} ${chỗBiến.get(l.khaiBáo)}`);
+        const đây = phạmVi[phạmVi.length - 1];
+        if (đây.has(l.khaiBáo)) throw new Error(`Dòng ${l.dòng}: biến "${l.khaiBáo}" đã có trong khối này rồi`);
+        bt(l.giáTrị); đây.set(l.khaiBáo, sốChỗ++); viết(`${W.gán} ${đây.get(l.khaiBáo)}`);
       }
       else if ("gán" in l) { const k = tìm(l.gán, l.dòng); bt(l.giáTrị); viết(`${W.gán} ${k}`); }
       else if ("trảVề" in l) { bt(l.trảVề); viết(W.trảVề); }
       else if ("nếu" in l) {
-        bt(l.nếu); mở(W.nếuLàm); l.có.forEach(lệnh);
-        if (l.không.length) { thụt--; mở(W.khôngThì); l.không.forEach(lệnh); }
+        bt(l.nếu); mở(W.nếuLàm); trongKhối(l.có);
+        if (l.không.length) { thụt--; mở(W.khôngThì); trongKhối(l.không); }
         đóng();
       }
       else if ("khi" in l) {                           // khối { lặp { nếu sai thì thoát; thân; quay lại } }
         mở(W.khối); mở(W.lặp);
         bt(l.khi); viết(W.bằngKhông); viết(`${W.thoátNếu} 1`);
-        l.thân.forEach(lệnh); viết(`${W.thoát} 0`);
+        trongKhối(l.thân); viết(`${W.thoát} 0`);
         đóng(); đóng();
       }
     };
@@ -185,7 +195,7 @@ function sinh(dsHàm, gói) {
     const cuối = h.thân[h.thân.length - 1];
     if (!cuối || !("trảVề" in cuối)) viết(`${W.nạp} 0`);  // chưa trả về gì thì trả 0
     dòng.push(W.hết);
-    const sốBiến = chỗBiến.size - h.thamSố.length;
+    const sốBiến = sốChỗ - h.thamSố.length;
     ra.push(`${W.hàm} ${h.tên} ${h.thamSố.length}`, ...(sốBiến ? [`  ${W.biến} ${sốBiến}`] : []), ...dòng);
   }
   return ra.join("\n");

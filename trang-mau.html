@@ -266,14 +266,15 @@ const mãWorker = `onmessage = e => { try { const f = new WebAssembly.Instance(n
 const urlWorker = URL.createObjectURL(new Blob([mãWorker], { type: "text/javascript" }));
 function chạy() {
   if (!byte) return;
-  const h = $("hàm").value, a = giữĐối().map(v => Number(v) | 0), số = ++lầnChạy;
-  const kq = $("kq"); let w;
+  const h = $("hàm").value, số = ++lầnChạy;
+  const kq = $("kq"); let w, a;
   const hiện = (to, nhỏ) => { if (số !== lầnChạy) return; kq.innerHTML = `${esc(to)}<small>${esc(nhỏ)}</small>`; kq.classList.remove("mới"); void kq.offsetWidth; kq.classList.add("mới"); };
-  try { w = new Worker(urlWorker); } catch { try { hiện(G.chạy(byte)[h](...a), `${h}(${a.join(", ")})`); } catch (e) { hiện("Lỗi", e.message); } return; }
+  try { a = G.đốiSố(giữĐối(), (dsHàm.find(x => x.tên === h) || { thamSố: 0 }).thamSố, h); } catch (e) { hiện("Lỗi", e.message); return; }
+  try { w = new Worker(urlWorker); } catch { try { hiện(G.chạy(byte)[h](...a), `${h}(${a.join(", ")})`); } catch (e) { hiện("Lỗi khi chạy", G.lỗiChạy(e)); } return; }
   const hẹn = setTimeout(() => { w.terminate(); hiện("Quá 2 giây", "có thể vòng khi không bao giờ dừng"); }, 2000);
   w.onmessage = e => { clearTimeout(hẹn); w.terminate();
     if ("ok" in e.data) hiện(e.data.ok, `${h}(${a.join(", ")})`);
-    else hiện("Lỗi khi chạy", /divide by zero/i.test(e.data.lỗi) ? "chia cho 0" : e.data.lỗi); };
+    else hiện("Lỗi khi chạy", G.lỗiChạy(e.data.lỗi)); };
   w.postMessage({ b: byte, h, a });
 }
 

@@ -130,6 +130,7 @@ function tháo(byte) {
   const kiểu = [], kiểuHàm = [], tênHàm = {}, các = [];
   while (i < b.length) {
     const id = b[i++]; let cỡ; [cỡ, i] = đọcUleb(b, i); const cuốiĐoạn = i + cỡ;
+    if (id === 2) throw new Error("Mô-đun này nhập hàm từ ngoài (đoạn 2); bản này chưa đọc loại đó");
     let n; [n, i] = đọcUleb(b, i);
     for (let k = 0; k < n; k++) {
       if (id === 1) { i++; let p, r; [p, i] = đọcUleb(b, i); i += p; [r, i] = đọcUleb(b, i); i += r; kiểu.push(p); }
@@ -196,9 +197,30 @@ function đọcMãMáy(chữ) {
   return new Uint8Array(gọn.match(/../g).map(x => parseInt(x, 16)));
 }
 
+// Đối số khi chạy: phải là số nguyên i32, đủ số lượng
+function đốiSố(dsChữ, cần, tênHàm) {
+  if (dsChữ.length !== cần) throw new Error(`Hàm "${tênHàm}" cần ${cần} đối, đưa ${dsChữ.length}`);
+  return dsChữ.map((x, k) => {
+    const c = String(x).trim();
+    if (!/^-?\d+$/.test(c) || Number(c) < -2147483648 || Number(c) > 2147483647)
+      throw new Error(`Đối ${k + 1} của "${tênHàm}" là "${c}", cần số nguyên từ -2147483648 đến 2147483647`);
+    return Number(c);
+  });
+}
+
+// Lỗi lúc chạy (bẫy của WebAssembly) nói bằng lời thường
+function lỗiChạy(e) {
+  const m = String(e && e.message || e);
+  if (/divide by zero|remainder by zero/i.test(m)) return "chia cho 0";
+  if (/unrepresentable|integer overflow/i.test(m)) return "tràn số: -2147483648 chia -1 không ra số i32";
+  if (/call stack|too much recursion/i.test(m)) return "gọi hàm lồng nhau quá sâu (đệ quy không dừng?)";
+  if (/unreachable/i.test(m)) return "chạy tới chỗ không được tới";
+  return m;
+}
+
 const bit = byte => [...byte].map(x => x.toString(2).padStart(8, "0")).join(" ");
 const hex = byte => [...byte].map(x => x.toString(16).toUpperCase().padStart(2, "0")).join(" ");
 const chạy = byte => new WebAssembly.Instance(new WebAssembly.Module(byte)).exports;
 const giống = (a, b) => a.length === b.length && [...a].every((x, i) => x === b[i]);
 
-module.exports = { LÕI, tra, tênTrungLập, ghép, nạpGói, góiCóSẵn, tháo, đọcNgược, đổiVỏ, đọcMãMáy, bit, từCủa, uleb, sleb, đọcUleb, đọcSleb, hex, chạy, giống, chuẩn };
+module.exports = { đốiSố, lỗiChạy, LÕI, tra, tênTrungLập, ghép, nạpGói, góiCóSẵn, tháo, đọcNgược, đổiVỏ, đọcMãMáy, bit, từCủa, uleb, sleb, đọcUleb, đọcSleb, hex, chạy, giống, chuẩn };
