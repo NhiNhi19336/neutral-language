@@ -1,14 +1,14 @@
-// Fatorial e Fibonacci com laço. node chay.js vi-du/giai-thua-fib.pt.cau fib 10
-função fatorial(n) {
-  variável r = 1
-  enquanto (n > 1) { r = r * n; n = n - 1 }
-  retorne r
+// Fatorial e Fibonacci com laço. node chay.js vi-du/giai-thua-fib.pt.cau fibonacci 10
+função fatorial(número) {
+  variável resultado = 1
+  enquanto (número > 1) { resultado = resultado * número; número = número - 1 }
+  retorne resultado
 }
 
-função fib(n) {
-  variável a = 0; variável b = 1; variável i = 0
-  enquanto (i < n) { variável t = a + b; a = b; b = t; i = i + 1 }
-  retorne a
+função fibonacci(número) {
+  variável anterior = 0; variável atual = 1; variável contador = 0
+  enquanto (contador < número) { variável soma = anterior + atual; anterior = atual; atual = soma; contador = contador + 1 }
+  retorne anterior
 }
 
-função máximo(x, y) { retorne se (x > y) { x } senão { y } }
+função máximo(primeiro, segundo) { retorne se (primeiro > segundo) { primeiro } senão { segundo } }

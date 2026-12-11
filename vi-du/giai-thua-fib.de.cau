@@ -1,14 +1,14 @@
-// Fakultät und Fibonacci mit Schleife. node chay.js vi-du/giai-thua-fib.de.cau fib 10
-funktion fakultät(n) {
-  variable r = 1
-  solange (n > 1) { r = r * n; n = n - 1 }
-  gib_zurück r
+// Fakultät und Fibonacci mit Schleife. node chay.js vi-du/giai-thua-fib.de.cau fibonacci 10
+funktion fakultät(eingabe) {
+  variable ergebnis = 1
+  solange (eingabe > 1) { ergebnis = ergebnis * eingabe; eingabe = eingabe - 1 }
+  gib_zurück ergebnis
 }
 
-funktion fib(n) {
-  variable a = 0; variable b = 1; variable i = 0
-  solange (i < n) { variable t = a + b; a = b; b = t; i = i + 1 }
-  gib_zurück a
+funktion fibonacci(eingabe) {
+  variable vorher = 0; variable aktuell = 1; variable zähler = 0
+  solange (zähler < eingabe) { variable summe = vorher + aktuell; vorher = aktuell; aktuell = summe; zähler = zähler + 1 }
+  gib_zurück vorher
 }
 
-funktion maximum(x, y) { gib_zurück wenn (x > y) { x } sonst { y } }
+funktion maximum(erste, zweite) { gib_zurück wenn (erste > zweite) { erste } sonst { zweite } }

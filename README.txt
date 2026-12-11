@@ -54,7 +54,7 @@ cau.js        tầng 1 -> 3: bộ đọc câu (nếu, không_thì, khi, biến, 
 ngay2.js      ngày 2: số lớn (LEB128) và vòng lặp viết tay ở tầng 3 (giai thừa)
 ngay3.js      ngày 3: câu có nếu / không_thì / khi / so sánh (fib, ước chung, phân loại)
 ngay4.js      ngày 4: một chương trình viết bằng mọi tiếng có gói ra cùng một dãy byte
-chay.js       chạy bài của bạn:  node chay.js vi-du/giai-thua-fib.vi.cau fib 10
+chay.js       chạy bài của bạn:  node chay.js vi-du/giai-thua-fib.vi.cau fibonacci 10
                 node chay.js vi-du/lon-nhat.vi.lenh --may   (in mã máy: hex và bit)
                 node chay.js vi-du/lon-nhat.vi.lenh --doc @   (in chỉ bằng số lệnh, không tiếng nào)
                 node chay.js bai.hex   (mã máy viết bằng hex hoặc bit, tệp .hex/.bit, đọc ngược ra chữ)
@@ -90,13 +90,14 @@ Nhật ký
 
 Bốn tầng
 --------
-Tầng 1  câu       hàm fib(n) { biến a = 0 ... trả_về a }        (cau.js)
+Tầng 1  câu       hàm fibonacci(số) { biến trước = 0 ... trả_về trước }  (cau.js)
 Tầng 3  lệnh chữ  hàm fib 1 / biến 4 / nạp 0 / gán 1 / ...        (ghep.js)
 Tầng 4  byte      00 61 73 6D ...  (mã máy WebAssembly, chạy ở Node hay trình duyệt)
         Đây là mã máy của máy ảo WebAssembly. Lúc chạy, Node / trình duyệt dịch tiếp nó ra mã
         của CPU thật (x86, ARM), nên cùng một dãy byte chạy được trên mọi máy.
-Từ khóa ở cả tầng 1 và 3 đều lấy từ gói, nên cùng một câu viết bằng tiếng nào cũng ra cùng byte.
-Tên hàm, tên biến là của người viết, không thuộc gói nào.
+Từ khóa ở cả tầng 1 và 3 đều lấy từ gói, nên cùng một câu viết bằng tiếng nào cũng ra cùng dãy lệnh.
+Tên hàm, tên biến là của người viết, không thuộc gói nào. Giữ nguyên tên thì ra đúng cùng byte;
+đặt tên theo tiếng của mình thì chỉ phần tên hàm xuất ra khác, phần lệnh vẫn giống hệt.
 
 
 Câu (tầng 1)
@@ -156,7 +157,7 @@ vi  hàm  biến  nếu  không_thì  trả_về  khi   (Tiếng Việt)
 en  fn  local  if  else  return  while   (English)
 zh  函数  变量  如果  否则  返回  当   (中文)
 ar  دالة  متغير  إذا  وإلا  أرجع  طالما   (العربية)
-hi  फलन  चर  यदि  अन्यथा  लौटाओ  जबतक   (हिन्दी)
+hi  फलन  चर  यदि  अन्यथा  लौटाओ  जब_तक  (हिन्दी)
 ru  функция  переменная  если  иначе  вернуть  пока   (Русский)
 ja  関数  変数  もし  でなければ  返す  間   (日本語)
 ko  함수  변수  만약  아니면  반환  동안   (한국어)
@@ -180,7 +181,7 @@ Thêm một tiếng mới
    Trong giao-dien.js thêm tiếng vào TIẾNG, thêm một bộ GIAO, TÊN và LỖI (chép bộ en rồi dịch),
    rồi chạy node tao-trang.js.
 3. node chay-tat-ca.js  -> bài thử tự kiểm gói mới đủ từ, không trùng nghĩa,
-   và ra đúng cùng byte với bản tiếng Việt.
+   và phần lệnh giống hệt bản tiếng Việt (chỉ tên hàm, tên biến là của bạn).
 
 
 Những gì ngày 2 và 3 đã đổi trong file cũ
@@ -197,6 +198,13 @@ Những gì ngày 2 và 3 đã đổi trong file cũ
   đặt hướng chữ phải sang trái cho cả trang; nhớ trạng thái bằng khóa mới (ntl2-).
   tao-trang.js: nhúng thêm giao-dien.js. chay-tat-ca.js: thêm phần 12 (đủ chữ cho 13 tiếng,
   bài mẫu chạy đúng và thuần tiếng, báo lỗi được dịch). ghep.js và cau.js không đổi.
+- Rà soát cuối: vi-du/giai-thua-fib.<tiếng>.cau đặt tên hàm, tên biến bằng chính tiếng đó (trước
+  là n, a, b, i, fib cho mọi tiếng). chay-tat-ca.js gọi hàm fib theo tên của từng tiếng.
+  goi/hi.json: जबतक đổi thành जब_तक (đúng cách viết hai từ). giao-dien.js: câu báo hợp lệ,
+  số byte, số đối, thiếu số, số chữ số hex lẻ, số bit viết kiểu "Bytes: 12" để đúng số ít,
+  số nhiều (en, ar, ru, pt, fr, de, es). README.md và README.txt: ví dụ fib dùng tên theo tiếng;
+  nói rõ cùng một bài thì ra cùng dãy lệnh, chỉ phần tên do người viết đặt là khác;
+  số phép thử ngẫu nhiên ghi đúng là khoảng 12.600, một hạt giống cố định.
 - ghep.js: viết lại. Số và độ dài ghi bằng LEB128 (trước đây "nạp 100" ra -28, thân hàm dài
   hơn 127 byte thì hỏng). Chuẩn hóa NFC (gõ kiểu tổ hợp vẫn đúng). Thêm: biến cục bộ, nhiều
   hàm trong một bài, gọi hàm theo tên, báo lỗi số sai, tháo(), đọcNgược(), đổiVỏ().

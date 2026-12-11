@@ -1,14 +1,14 @@
-// Factorielle et Fibonacci en boucle. Lancer : node chay.js vi-du/giai-thua-fib.fr.cau fib 10
-fonction factorielle(n) {
-  variable r = 1
-  tant_que (n > 1) { r = r * n; n = n - 1 }
-  retourner r
+// Factorielle et Fibonacci en boucle. Lancer : node chay.js vi-du/giai-thua-fib.fr.cau fibonacci 10
+fonction factorielle(entier) {
+  variable résultat = 1
+  tant_que (entier > 1) { résultat = résultat * entier; entier = entier - 1 }
+  retourner résultat
 }
 
-fonction fib(n) {
-  variable a = 0; variable b = 1; variable i = 0
-  tant_que (i < n) { variable t = a + b; a = b; b = t; i = i + 1 }
-  retourner a
+fonction fibonacci(entier) {
+  variable précédent = 0; variable courant = 1; variable compteur = 0
+  tant_que (compteur < entier) { variable somme = précédent + courant; précédent = courant; courant = somme; compteur = compteur + 1 }
+  retourner précédent
 }
 
-fonction max(x, y) { retourner si (x > y) { x } sinon { y } }
+fonction max(premier, second) { retourner si (premier > second) { premier } sinon { second } }

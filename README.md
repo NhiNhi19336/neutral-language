@@ -14,33 +14,33 @@ Each meaning ("get a local", "set", "add", "if") is a WebAssembly opcode number.
 
 So:
 
-- **The same program in any of 13 languages compiles to the same bytes.** The tests check this byte for byte.
+- **The same program in any of 13 languages compiles to the same machine instructions.** Only the names the writer chose (function and variable names) can differ; with the same names, the bytes are identical. The tests check this.
 - **Machine code reads back into any language.** Paste the bytes and read them as Vietnamese, Arabic, Hindi or any other pack.
 - **A missing word is never borrowed from another language.** If a pack has no word for a meaning, it shows as a neutral name: `@` plus the opcode, such as `@33`. You can write a whole program in `@` names with no pack at all.
 
 The same function in three of the 13 languages:
 
 ```
-fn fib(n) {
-  local a = 0; local b = 1; local i = 0
-  while (i < n) { local t = a + b; a = b; b = t; i = i + 1 }
-  return a
+fn fibonacci(number) {
+  local previous = 0; local current = 1; local count = 0
+  while (count < number) { local sum = previous + current; previous = current; current = sum; count = count + 1 }
+  return previous
 }
 ```
 
 ```
-hàm fib(n) {
-  biến a = 0; biến b = 1; biến i = 0
-  khi (i < n) { biến t = a + b; a = b; b = t; i = i + 1 }
-  trả_về a
+hàm fibonacci(số) {
+  biến trước = 0; biến sau = 1; biến đếm = 0
+  khi (đếm < số) { biến tổng = trước + sau; trước = sau; sau = tổng; đếm = đếm + 1 }
+  trả_về trước
 }
 ```
 
 ```
-関数 fib(n) {
-  変数 a = 0; 変数 b = 1; 変数 i = 0
-  間 (i < n) { 変数 t = a + b; a = b; b = t; i = i + 1 }
-  返す a
+関数 フィボナッチ(入力) {
+  変数 前 = 0; 変数 今 = 1; 変数 回数 = 0
+  間 (回数 < 入力) { 変数 和 = 前 + 今; 前 = 今; 今 = 和; 回数 = 回数 + 1 }
+  返す 前
 }
 ```
 
@@ -57,7 +57,7 @@ The words were chosen from common programming teaching material and are surely n
 Needs Node.js 18 or later. No dependencies.
 
 ```
-node chay.js vi-du/giai-thua-fib.en.cau fib 10      # fib(10) = 55
+node chay.js vi-du/giai-thua-fib.en.cau fibonacci 10      # fibonacci(10) = 55
 node chay.js vi-du/lon-nhat.vi.lenh --may           # print the machine code (hex and bits)
 node chay.js vi-du/lon-nhat.vi.lenh --doc @         # read it back with opcode numbers only
 node chay-tat-ca.js                                 # all tests (or: npm test)
@@ -69,7 +69,7 @@ node chay-tat-ca.js                                 # all tests (or: npm test)
 - `if` / `else` (also as an expression), `while`
 - `+ - * / %` and comparisons, on 32-bit signed integers (wrapping; division by zero is reported as an error)
 - Reading any WebAssembly module of this kind back into any pack
-- A randomized test that checks the compiled code against a JavaScript reference (about 75,000 cases across several seeds)
+- A randomized test (`node thu-ngau-nhien.js`) that checks the compiled code against a JavaScript reference: about 12,600 cases from a fixed seed, so every run is the same
 
 Not yet: strings, arrays, floating point, printing to the screen.
 

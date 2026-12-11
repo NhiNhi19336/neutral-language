@@ -53,7 +53,7 @@ for (const g of góiCóSẵn()) {
 console.log("4. Tầng 1 (câu) -> byte");
 const câu = fs.readFileSync(path.join(thư, "vi-du/giai-thua-fib.vi.cau"), "utf8");
 const f = chạy(biênDịch(câu, vi).byte);
-thử("fib bằng vòng lặp", () => bằng([0, 1, 2, 10, 30].map(n => f.fib(n)), [0, 1, 1, 55, 832040]));
+thử("fib bằng vòng lặp", () => bằng([0, 1, 2, 10, 30].map(n => f.fibonacci(n)), [0, 1, 1, 55, 832040]));
 thử("giai thừa bằng vòng lặp", () => bằng([0, 1, 5, 10].map(n => f["giaiThừa"](n)), [1, 1, 120, 3628800]));
 thử("nếu ... không_thì dùng như giá trị", () => bằng([f["lớnNhất"](3, 8), f["lớnNhất"](8, 3)], [8, 8]));
 const g = chạy(biênDịch(`hàm d(x) { nếu (x < 0) { trả_về -1 } không_thì nếu (x == 0) { trả_về 0 } không_thì { trả_về 1 } }
@@ -76,7 +76,7 @@ const theoGói = {};
 for (const g of góiCóSẵn()) theoGói[g] = biênDịch(fs.readFileSync(path.join(thư, `vi-du/giai-thua-fib.${g}.cau`), "utf8"), nạpGói(g)).byte;
 for (const g of góiCóSẵn()) {
   thử(`vi-du ${g}: phần lệnh giống hệt bản vi`, () => bằng(tháo(theoGói[g]).map(h => h.lệnh), tháo(theoGói.vi).map(h => h.lệnh)));
-  thử(`vi-du ${g}: fib(25) = 75025`, () => bằng(chạy(theoGói[g]).fib(25), 75025));
+  thử(`vi-du ${g}: fib(25) = 75025`, () => bằng(chạy(theoGói[g])[tháo(theoGói[g])[1].tên](25), 75025));
   thử(`đọc ngược ra chữ ${g} rồi ghép lại đúng byte cũ`, () => giống(ghép(đọcNgược(theoGói.vi, nạpGói(g)), nạpGói(g)), theoGói.vi));
 }
 thử("đổi vỏ tầng 3: vi -> ja -> en -> vi", () => {

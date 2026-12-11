@@ -1,14 +1,14 @@
-// Factorial and Fibonacci with loops. Run: node chay.js vi-du/giai-thua-fib.en.cau fib 10
-fn factorial(n) {
-  local r = 1
-  while (n > 1) { r = r * n; n = n - 1 }
-  return r
+// Factorial and Fibonacci with loops. Run: node chay.js vi-du/giai-thua-fib.en.cau fibonacci 10
+fn factorial(number) {
+  local result = 1
+  while (number > 1) { result = result * number; number = number - 1 }
+  return result
 }
 
-fn fib(n) {
-  local a = 0; local b = 1; local i = 0
-  while (i < n) { local t = a + b; a = b; b = t; i = i + 1 }
-  return a
+fn fibonacci(number) {
+  local previous = 0; local current = 1; local count = 0
+  while (count < number) { local sum = previous + current; previous = current; current = sum; count = count + 1 }
+  return previous
 }
 
-fn max(x, y) { return if (x > y) { x } else { y } }
+fn max(first, second) { return if (first > second) { first } else { second } }

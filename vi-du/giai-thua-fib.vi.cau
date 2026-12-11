@@ -1,14 +1,14 @@
-// Giai thừa và Fibonacci bằng vòng lặp. Chạy: node chay.js vi-du/giai-thua-fib.vi.cau fib 10
-hàm giaiThừa(n) {
-  biến kq = 1
-  khi (n > 1) { kq = kq * n; n = n - 1 }
-  trả_về kq
+// Giai thừa và Fibonacci bằng vòng lặp. Chạy: node chay.js vi-du/giai-thua-fib.vi.cau fibonacci 10
+hàm giaiThừa(số) {
+  biến kếtQuả = 1
+  khi (số > 1) { kếtQuả = kếtQuả * số; số = số - 1 }
+  trả_về kếtQuả
 }
 
-hàm fib(n) {
-  biến a = 0; biến b = 1; biến i = 0
-  khi (i < n) { biến t = a + b; a = b; b = t; i = i + 1 }
-  trả_về a
+hàm fibonacci(số) {
+  biến trước = 0; biến sau = 1; biến đếm = 0
+  khi (đếm < số) { biến tổng = trước + sau; trước = sau; sau = tổng; đếm = đếm + 1 }
+  trả_về trước
 }
 
-hàm lớnNhất(x, y) { trả_về nếu (x > y) { x } không_thì { y } }
+hàm lớnNhất(thứNhất, thứHai) { trả_về nếu (thứNhất > thứHai) { thứNhất } không_thì { thứHai } }

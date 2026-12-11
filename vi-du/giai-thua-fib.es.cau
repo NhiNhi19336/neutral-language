@@ -1,14 +1,14 @@
-// Factorial y Fibonacci con bucle. node chay.js vi-du/giai-thua-fib.es.cau fib 10
-función factorial(n) {
-  variable r = 1
-  mientras (n > 1) { r = r * n; n = n - 1 }
-  devolver r
+// Factorial y Fibonacci con bucle. node chay.js vi-du/giai-thua-fib.es.cau fibonacci 10
+función factorial(entero) {
+  variable resultado = 1
+  mientras (entero > 1) { resultado = resultado * entero; entero = entero - 1 }
+  devolver resultado
 }
 
-función fib(n) {
-  variable a = 0; variable b = 1; variable i = 0
-  mientras (i < n) { variable t = a + b; a = b; b = t; i = i + 1 }
-  devolver a
+función fibonacci(entero) {
+  variable anterior = 0; variable actual = 1; variable contador = 0
+  mientras (contador < entero) { variable suma = anterior + actual; anterior = actual; actual = suma; contador = contador + 1 }
+  devolver anterior
 }
 
-función máximo(x, y) { devolver si (x > y) { x } sino { y } }
+función máximo(primero, segundo) { devolver si (primero > segundo) { primero } sino { segundo } }
