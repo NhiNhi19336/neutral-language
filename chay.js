@@ -1,0 +1,51 @@
+#!/usr/bin/env node
+// Chạy một bài viết bằng bất kỳ gói nào. Gói tự nhận ra từ chữ đầu tiên (hàm / fn / 関数 / 함수 / fonction ...).
+//   node chay.js <tệp> [tên_hàm số...]       chạy một hàm
+//   node chay.js <tệp>                        in lệnh tầng 3, danh sách hàm và mã máy (hex)
+//   node chay.js <tệp> --may                  chỉ in mã máy: hex và bit
+//   node chay.js <tệp> --doc en               in lệnh tầng 3 bằng gói khác (đọc ngược từ byte)
+//   node chay.js <tệp> --doc @                in bằng tên trung lập: chỉ có số lệnh, không thuộc tiếng nào
+//   node chay.js <tệp> --ra bai.wasm          ghi byte ra tệp .wasm
+// Loại tệp:  .cau = câu (tầng 1)   .wasm = byte   .hex / .bit = mã máy viết bằng chữ số   còn lại = lệnh chữ (tầng 3)
+// Mã máy đưa vào thì được đọc ngược ra chữ (mặc định gói vi, đổi bằng --doc).
+const fs = require("fs");
+const { ghép, nạpGói, góiCóSẵn, đọcNgược, đọcMãMáy, tháo, hex, bit, chạy, chuẩn } = require("./ghep.js");
+const { biênDịch } = require("./cau.js");
+const lấyGói = g => g === "@" ? {} : nạpGói(g);       // "@" = không gói nào, mọi nghĩa hiện bằng số lệnh
+
+const đối = process.argv.slice(2);
+const cờ = tên => { const k = đối.indexOf(tên); if (k < 0) return null; const v = đối[k + 1]; đối.splice(k, 2); return v; };
+const cờĐơn = tên => { const k = đối.indexOf(tên); if (k < 0) return false; đối.splice(k, 1); return true; };
+const góiĐọc = cờ("--doc"), tệpRa = cờ("--ra"), chỉMãMáy = cờĐơn("--may");
+const [tệp, tênHàm, ...số] = đối;
+if (!tệp) { console.log("Cách dùng: node chay.js <tệp> [tên_hàm số...] [--may] [--doc gói|@] [--ra bai.wasm]"); process.exit(1); }
+
+try {
+  let byte, tênGói;
+  if (tệp.endsWith(".wasm")) { byte = new Uint8Array(fs.readFileSync(tệp)); tênGói = "mã máy"; }
+  else if (tệp.endsWith(".hex") || tệp.endsWith(".bit")) { byte = đọcMãMáy(fs.readFileSync(tệp, "utf8")); tênGói = "mã máy"; }
+  else {
+    const vănBản = chuẩn(fs.readFileSync(tệp, "utf8"));
+    const chữĐầu = vănBản.replace(/\/\/[^\n]*|#[^\n]*/g, "").trim().split(/[\s(]/)[0];
+    tênGói = chữĐầu === "@0:1" ? "@" : góiCóSẵn().find(g => { const m = nạpGói(g)[chữĐầu]; return m && m[0] === 0 && m[1] === 1; });
+    if (!tênGói) throw new Error(`Không gói nào có từ khai báo hàm "${chữĐầu}" (có: ${góiCóSẵn().join(", ")}, hoặc @0:1)`);
+    byte = tệp.endsWith(".cau") ? biênDịch(vănBản, lấyGói(tênGói)).byte : ghép(vănBản, lấyGói(tênGói));
+  }
+  if (!WebAssembly.validate(byte)) throw new Error("Dãy byte không phải mô-đun WebAssembly hợp lệ");
+
+  if (tệpRa) { fs.writeFileSync(tệpRa, byte); console.log(`Đã ghi ${byte.length} byte vào ${tệpRa}`); }
+  if (chỉMãMáy) { console.log(`${byte.length} byte\nhex: ${hex(byte)}\nbit: ${bit(byte)}`); }
+  else if (tênHàm) {
+    const f = chạy(byte)[chuẩn(tênHàm)];
+    if (!f) throw new Error(`Không có hàm "${tênHàm}" (có: ${tháo(byte).map(h => h.tên).join(", ")})`);
+    console.log(`${tênHàm}(${số.join(", ")}) =`, f(...số.map(Number)));
+  } else if (!tệpRa) {
+    const gốc = tênGói === "mã máy" ? "vi" : tênGói;
+    console.log(`gói: ${tênGói} | ${byte.length} byte | hàm: ${tháo(byte).map(h => `${h.tên}(${h.thamSố})`).join(", ")}`);
+    console.log(đọcNgược(byte, lấyGói(góiĐọc ?? gốc)));
+    console.log("byte:", hex(byte));
+  }
+} catch (e) {
+  console.error("Lỗi:", e.message);
+  process.exit(1);
+}

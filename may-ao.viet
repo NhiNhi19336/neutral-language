@@ -1,0 +1,16 @@
+// hàm và trả_về trong chú thích này không bị đổi
+hàm chạy(mã) {
+  hằng ngănXếp = [], chỗVề = [];
+  biến vịTrí = 0;
+  khi (đúng) {
+    chọn (mã[vịTrí++]) {
+      trường_hợp 1: ngănXếp.push(mã[vịTrí++]); dừng;
+      trường_hợp 2: ngănXếp.push(ngănXếp.pop() + ngănXếp.pop()); dừng;
+      trường_hợp 3: chỗVề.push(vịTrí + 1); vịTrí = mã[vịTrí]; dừng;
+      trường_hợp 4: vịTrí = chỗVề.pop(); dừng;
+      trường_hợp 5: trả_về ngănXếp.pop();
+    }
+  }
+}
+hằng ghiChú = "hàm này trả_về 5";
+trả_về [chạy([1,2, 1,3, 3,7, 5, 2, 4]), ghiChú];

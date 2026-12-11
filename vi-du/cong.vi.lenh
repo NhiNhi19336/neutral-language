@@ -1,0 +1,6 @@
+# Tầng 3 viết tay: lệnh chữ, mỗi dòng một lệnh. Chạy: node chay.js vi-du/cong.vi.lenh cộng 2 3
+hàm cộng 2
+  lấy 0
+  lấy 1
+  cộng
+hết

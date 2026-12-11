@@ -1,0 +1,14 @@
+// 阶乘和斐波那契（循环）. node chay.js vi-du/giai-thua-fib.zh.cau fib 10
+函数 阶乘(n) {
+  变量 r = 1
+  当 (n > 1) { r = r * n; n = n - 1 }
+  返回 r
+}
+
+函数 fib(n) {
+  变量 a = 0; 变量 b = 1; 变量 i = 0
+  当 (i < n) { 变量 t = a + b; a = b; b = t; i = i + 1 }
+  返回 a
+}
+
+函数 最大值(x, y) { 返回 如果 (x > y) { x } 否则 { y } }

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ngôn ngữ trung lập</title>
+<meta name="claude:search" content="Trang chạy thử một ngôn ngữ lập trình nhiều tiếng: gõ chương trình bằng tiếng Việt, Anh, Nhật, Hàn hoặc Pháp và chạy ngay trên trình duyệt. Trang hiện lệnh tầng 3, dãy byte WebAssembly dạng hex hoặc bit, và đọc ngược mã máy ra chữ của tiếng khác. Giống một sân chơi lập trình (playground) hay trình biên dịch trực tuyến.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool, calm and exact
+   IDEA a Rosetta stone: one program, five scripts, one strip of bytes underneath
+   PICTURE the live editor, and the byte tape coloured by section
+   COLOUR deep sea ground in the header, white page, sky for code bytes, signal pink for the run
+   TYPE Hanken Grotesk for words, JetBrains Mono for code
+   LAYOUT header with language tabs; editor left, run and reading right; byte tape full width; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08182b);--ink:light-dark(#0b1b2e,#e8f1f8);--mờ:light-dark(#5a6b7d,#9fb3c6);--viền:light-dark(#d5e0ea,#223a55);--mặt:light-dark(#f3f7fb,#0e223a);--biển:#0a2540;--trời:#8fd3ff;--hồng:#ff5c8a;--mã:light-dark(#0b4f7c,#8fd3ff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+code,pre,textarea,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.trong{max-width:1240px;margin:0 auto}
+header{background:var(--biển);color:#fff}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 8px}
+header p{margin:0 0 20px;color:#cfe6f6;max-width:62ch;font-size:17px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid #2f5478;background:transparent;color:#fff;cursor:pointer}
+.tabs button:hover{border-color:var(--trời)}
+.tabs button[aria-pressed=true]{background:var(--trời);color:var(--biển);border-color:var(--trời)}
+.tabs .từ{font-weight:400;opacity:.75;margin-left:6px;font-size:14px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hồng);outline-offset:2px}
+.lưới{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.thẻ{background:var(--mặt);border:1px solid var(--viền);border-radius:14px;padding:16px}
+.hàng{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+h2{font-size:20px;line-height:1.2;margin:0}
+label{font-size:14px;color:var(--mờ)}
+select,input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--viền);background:var(--bg);color:var(--ink)}
+textarea{width:100%;min-height:420px;resize:vertical;font-size:15px;line-height:1.6;padding:14px;border-radius:10px;border:1px solid var(--viền);background:var(--bg);color:var(--ink);tab-size:2}
+.trạngthái{margin-top:10px;font-size:15px;min-height:1.6em}
+.đúng{color:light-dark(#0a7a4a,#6ee0a8)}
+.sai{color:light-dark(#c0123c,#ff8aa9)}
+.chạy{display:grid;gap:12px}
+.đối{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.đối input{width:7.5em}
+.nút{font:inherit;font-weight:700;min-height:44px;padding:8px 22px;border:0;border-radius:999px;background:var(--hồng);color:#fff;cursor:pointer}
+.nút:active{transform:translateY(1px)}
+.nhẹ{font:inherit;font-size:14px;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--viền);background:var(--bg);color:var(--ink);cursor:pointer}
+.kq{font-size:clamp(36px,6vw,56px);font-weight:800;line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+.kq small{display:block;font-size:15px;font-weight:400;color:var(--mờ);letter-spacing:0}
+pre{margin:0;overflow:auto;max-height:420px;font-size:14px;line-height:1.55;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--viền)}
+.băng{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0}
+.ô{font-size:13px;padding:4px 6px;border-radius:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ô.đầu{background:var(--viền);color:var(--ink)}
+.ô.kiểu{background:color-mix(in srgb,var(--trời) 35%,var(--bg));color:var(--ink)}
+.ô.hàm{background:color-mix(in srgb,var(--trời) 55%,var(--bg));color:var(--ink)}
+.ô.xuất{background:color-mix(in srgb,var(--hồng) 45%,var(--bg));color:var(--ink)}
+.ô.thân{background:var(--mã);color:var(--bg)}
+.chúgiải{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mờ)}
+.chúgiải span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.ghi{font-size:14px;color:var(--mờ);margin:8px 0 0}
+@media(max-width:900px){.lưới{grid-template-columns:minmax(0,1fr)}textarea{min-height:300px}}
+@media(prefers-reduced-motion:no-preference){.kq.mới{animation:nảy .35s ease-out}@keyframes nảy{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="trong">
+    <h1>Ngôn ngữ trung lập</h1>
+    <p>Lõi là mã máy WebAssembly; mỗi tiếng chỉ là lớp hiển thị, ngang hàng nhau. Viết bằng tiếng nào cũng ra cùng một dãy byte. Chọn tiếng, sửa chương trình, bấm Chạy.</p>
+    <div class="tabs" id="tabs" role="group" aria-label="Chọn tiếng"></div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="trong lưới">
+    <section class="thẻ">
+      <div class="hàng">
+        <h2>Chương trình</h2>
+        <div class="đối">
+          <label for="mẫu">Bài mẫu</label>
+          <select id="mẫu"></select>
+        </div>
+      </div>
+      <textarea id="mã" dir="ltr" spellcheck="false" aria-label="Mã chương trình"></textarea>
+      <div class="trạngthái" id="trạngthái" role="status"></div>
+      <p class="ghi">Có ngoặc { } là câu (tầng 1); không có là lệnh chữ (tầng 3), mỗi dòng một lệnh. Đổi tiếng thì từ khóa đổi theo, tên hàm và tên biến giữ nguyên.</p>
+    </section>
+
+    <section class="thẻ chạy">
+      <div class="hàng">
+        <h2>Chạy</h2>
+        <div class="đối"><label for="hàm">Hàm</label><select id="hàm"></select></div>
+      </div>
+      <div class="đối" id="đối"></div>
+      <div><button class="nút" id="nútchạy">Chạy</button></div>
+      <div class="kq" id="kq" aria-live="polite">–<small>kết quả</small></div>
+      <div class="hàng" style="margin-top:6px">
+        <h2>Lệnh tầng 3</h2>
+        <div class="đối"><label for="đọcbằng">Đọc bằng</label><select id="đọcbằng"></select></div>
+      </div>
+      <pre id="tầng3" class="mono" dir="ltr"></pre>
+    </section>
+  </div>
+</main>
+
+<section class="band" style="padding-top:0">
+  <div class="trong thẻ">
+    <div class="hàng">
+      <h2 id="tiêuđềbyte">Mã máy</h2>
+      <div class="đối">
+        <button class="nhẹ" id="kiểuhex" aria-pressed="true">Hex</button>
+        <button class="nhẹ" id="kiểubit" aria-pressed="false">Bit</button>
+        <button class="nhẹ" id="chép">Chép</button>
+      </div>
+    </div>
+    <div class="chúgiải">
+      <span style="--c:var(--viền)">mở đầu</span><span style="--c:color-mix(in srgb,var(--trời) 35%,var(--bg))">kiểu</span>
+      <span style="--c:color-mix(in srgb,var(--trời) 55%,var(--bg))">danh sách hàm</span><span style="--c:color-mix(in srgb,var(--hồng) 45%,var(--bg))">tên xuất ra</span><span style="--c:var(--mã)">thân hàm</span>
+    </div>
+    <div class="băng mono" id="băng"></div>
+    <details>
+      <summary>Dán mã máy để đọc ngược</summary>
+      <textarea id="dán" style="min-height:120px" spellcheck="false" placeholder="00 61 73 6D 01 00 00 00 ... hoặc 00000000 01100001 ..."></textarea>
+      <div class="đối" style="margin-top:8px"><button class="nhẹ" id="nútdán">Đọc ngược vào ô chương trình</button><span id="trạngtháidán" class="trạngthái"></span></div>
+    </details>
+  </div>
+</section>
+
+<script>
+/*MÔ-ĐUN*/
+</script>
+<script>
+{
+const G = mod["./ghep.js"], C = mod["./cau.js"];
+const TIẾNG = [["en","English"],["vi","Tiếng Việt"],["zh","中文"],["ar","العربية"],["hi","हिन्दी"],["ru","Русский"],["ja","日本語"],
+  ["ko","한국어"],["id","Bahasa Indonesia"],["pt","Português (Brasil)"],["fr","Français"],["de","Deutsch"],["es","Español"]];
+const gói = Object.fromEntries(TIẾNG.map(([m]) => [m, G.nạpGói(m)]));
+gói["@"] = {};   // không tiếng nào: mọi nghĩa hiện bằng số lệnh (@33, @4.127 ...)
+const VAI = { hàm:[0,1], biến:[0,2], nếu:[1,[4,127]], không_thì:[1,5], trả_về:[1,15], khi:[2,1] };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const vaiCủa = (g, w) => { const m = G.tra(gói[g], w); if (!m) return null; for (const [v, [l, x]] of Object.entries(VAI)) if (m[0] === l && same(m[1], x)) return v; return null; };
+const từVai = (g, v) => G.từCủa(gói[g], ...VAI[v]);
+const làCâu = t => t.includes("{");
+const $ = id => document.getElementById(id);
+
+// Đổi tiếng cho văn bản: câu thì đổi từ khóa câu, lệnh tầng 3 thì đổi chữ đầu mỗi dòng
+function đổiTiếng(t, từ, sang) {
+  if (từ === sang) return t;
+  t = G.chuẩn(t);
+  if (làCâu(t)) return t.replace(/[\p{L}_][\p{L}\p{M}\p{N}_]*|@\d+(?:[.:]\d+)*/gu, w => { const v = vaiCủa(từ, w); return v ? từVai(sang, v) : w; });
+  return t.split("\n").map(dòng => dòng.replace(/^(\s*)(\S+)/u, (all, sp, w) => {
+    const m = G.tra(gói[từ], w); if (!m) return all;
+    try { return sp + G.từCủa(gói[sang], m[0], m[1]); } catch { return all; }
+  })).join("\n");
+}
+
+const MẪU = [
+  { tên: "Giai thừa và Fibonacci", chạy: ["fib", [10]], mã:
+`hàm giaiThừa(n) {
+  biến kq = 1
+  khi (n > 1) { kq = kq * n; n = n - 1 }
+  trả_về kq
+}
+
+hàm fib(n) {
+  biến a = 0; biến b = 1; biến i = 0
+  khi (i < n) { biến t = a + b; a = b; b = t; i = i + 1 }
+  trả_về a
+}` },
+  { tên: "Nếu / không_thì", chạy: ["phânLoại", [-7]], mã:
+`hàm phânLoại(x) {
+  nếu (x < 0) { trả_về -1 }
+  không_thì nếu (x == 0) { trả_về 0 }
+  không_thì { trả_về 1 }
+}
+
+hàm lớnNhất(x, y) { trả_về nếu (x > y) { x } không_thì { y } }` },
+  { tên: "Ước chung lớn nhất", chạy: ["ước", [84, 36]], mã:
+`hàm ước(a, b) {
+  khi (b != 0) { biến t = a % b; a = b; b = t }
+  trả_về a
+}` },
+  { tên: "Hàm gọi lại chính nó", chạy: ["fibĐệQuy", [20]], mã:
+`hàm fibĐệQuy(n) {
+  nếu (n < 2) { trả_về n }
+  trả_về fibĐệQuy(n - 1) + fibĐệQuy(n - 2)
+}` },
+  { tên: "Tầng 3 viết tay", chạy: ["lớnNhất", [7, 3]], mã:
+`# mỗi dòng một lệnh, # là chú thích
+hàm lớnNhất 2
+lấy 0
+lấy 1
+lớn_hơn
+nếu
+  lấy 0
+không_thì
+  lấy 1
+hết
+hết` },
+];
+
+let tiếng = "vi", byte = null, dsHàm = [], xem = "hex", lầnChạy = 0;
+const lưu = (k, v) => { try { localStorage.setItem("ntl-" + k, v); } catch {} };
+const đọc = k => { try { return localStorage.getItem("ntl-" + k); } catch { return null; } };
+
+$("tabs").innerHTML = TIẾNG.map(([m, tên]) => `<button data-t="${m}" aria-pressed="${m === tiếng}">${tên}<span class="từ">${từVai(m, "hàm")}</span></button>`).join("");
+$("mẫu").innerHTML = MẪU.map((m, i) => `<option value="${i}">${m.tên}</option>`).join("");
+$("đọcbằng").innerHTML = TIẾNG.map(([m, tên]) => `<option value="${m}">${tên}</option>`).join("") + `<option value="@">Chỉ số lệnh (@)</option>`;
+
+function đặtTiếng(t) {
+  $("mã").value = đổiTiếng($("mã").value, tiếng, t);
+  tiếng = t; lưu("tiếng", t);
+  for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.t === t);
+  $("đọcbằng").value = t;
+  dịchLại();
+}
+
+function hiệnĐối(tênHàm, mặcĐịnh = []) {
+  const h = dsHàm.find(x => x.tên === tênHàm); if (!h) { $("đối").innerHTML = ""; return; }
+  $("đối").innerHTML = Array.from({ length: h.thamSố }, (_, i) =>
+    `<label for="đ${i}">đối ${i + 1}</label><input id="đ${i}" type="number" step="1" value="${mặcĐịnh[i] ?? 10}">`).join("");
+}
+
+function dịchLại(chọn) {
+  const t = $("mã").value; lưu("mã", t);
+  try {
+    byte = làCâu(t) ? C.biênDịch(t, gói[tiếng]).byte : G.ghép(t, gói[tiếng]);
+    if (!WebAssembly.validate(byte)) throw new Error("Dãy byte sinh ra không hợp lệ");
+    const cũ = $("hàm").value;
+    dsHàm = G.tháo(byte);
+    $("hàm").innerHTML = dsHàm.map(h => `<option>${esc(h.tên)}</option>`).join("");
+    const muốn = chọn?.[0] ?? (dsHàm.some(h => h.tên === cũ) ? cũ : dsHàm[0].tên);
+    $("hàm").value = muốn; hiệnĐối(muốn, chọn?.[1] ?? giữĐối());
+    $("trạngthái").className = "trạngthái đúng";
+    $("trạngthái").textContent = `Hợp lệ: ${byte.length} byte, ${dsHàm.length} hàm.`;
+    vẽTầng3(); vẽBăng(); chạy();
+  } catch (e) {
+    $("trạngthái").className = "trạngthái sai"; $("trạngthái").textContent = "Lỗi: " + e.message;
+  }
+}
+function giữĐối() { return [...$("đối").querySelectorAll("input")].map(i => i.value); }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+function vẽTầng3() { if (byte) $("tầng3").textContent = G.đọcNgược(byte, gói[$("đọcbằng").value]); }
+
+// Băng byte, tô màu theo từng đoạn của mô-đun
+function vẽBăng() {
+  const b = [...byte], lớp = Array(b.length).fill("đầu"); let i = 8;
+  const tên = { 1: "kiểu", 3: "hàm", 7: "xuất", 10: "thân" };
+  while (i < b.length) {
+    const đầu = i; i++; let cỡ; [cỡ, i] = G.đọcUleb(b, i);
+    for (let k = đầu; k < i + cỡ; k++) lớp[k] = tên[b[đầu]] ?? "đầu";
+    i += cỡ;
+  }
+  $("tiêuđềbyte").textContent = `Mã máy: ${b.length} byte`;
+  $("băng").innerHTML = b.map((x, k) => `<span class="ô ${lớp[k]}">${xem === "hex" ? x.toString(16).toUpperCase().padStart(2, "0") : x.toString(2).padStart(8, "0")}</span>`).join("");
+}
+
+// Chạy trong Worker để vòng lặp vô tận không treo trang
+const mãWorker = `onmessage = e => { try { const f = new WebAssembly.Instance(new WebAssembly.Module(e.data.b)).exports[e.data.h]; postMessage({ ok: f(...e.data.a) }); } catch (x) { postMessage({ lỗi: String(x.message || x) }); } };`;
+const urlWorker = URL.createObjectURL(new Blob([mãWorker], { type: "text/javascript" }));
+function chạy() {
+  if (!byte) return;
+  const h = $("hàm").value, a = giữĐối().map(v => Number(v) | 0), số = ++lầnChạy;
+  const kq = $("kq"); let w;
+  const hiện = (to, nhỏ) => { if (số !== lầnChạy) return; kq.innerHTML = `${esc(to)}<small>${esc(nhỏ)}</small>`; kq.classList.remove("mới"); void kq.offsetWidth; kq.classList.add("mới"); };
+  try { w = new Worker(urlWorker); } catch { try { hiện(G.chạy(byte)[h](...a), `${h}(${a.join(", ")})`); } catch (e) { hiện("Lỗi", e.message); } return; }
+  const hẹn = setTimeout(() => { w.terminate(); hiện("Quá 2 giây", "có thể vòng khi không bao giờ dừng"); }, 2000);
+  w.onmessage = e => { clearTimeout(hẹn); w.terminate();
+    if ("ok" in e.data) hiện(e.data.ok, `${h}(${a.join(", ")})`);
+    else hiện("Lỗi khi chạy", /divide by zero/i.test(e.data.lỗi) ? "chia cho 0" : e.data.lỗi); };
+  w.postMessage({ b: byte, h, a });
+}
+
+let hẹnGõ;
+$("mã").addEventListener("input", () => { clearTimeout(hẹnGõ); hẹnGõ = setTimeout(() => dịchLại(), 300); });
+$("mã").addEventListener("keydown", e => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); document.execCommand("insertText", false, "  "); } });
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) đặtTiếng(b.dataset.t); });
+$("mẫu").addEventListener("change", () => { const m = MẪU[$("mẫu").value]; $("mã").value = đổiTiếng(m.mã, "vi", tiếng); dịchLại(m.chạy); });
+$("hàm").addEventListener("change", () => { hiệnĐối($("hàm").value); chạy(); });
+$("đối").addEventListener("input", () => { clearTimeout(hẹnGõ); hẹnGõ = setTimeout(chạy, 250); });
+$("nútchạy").addEventListener("click", chạy);
+$("đọcbằng").addEventListener("change", vẽTầng3);
+for (const [id, k] of [["kiểuhex", "hex"], ["kiểubit", "bit"]]) $(id).addEventListener("click", () => {
+  xem = k; $("kiểuhex").setAttribute("aria-pressed", k === "hex"); $("kiểubit").setAttribute("aria-pressed", k === "bit"); if (byte) vẽBăng();
+});
+$("chép").addEventListener("click", async () => {
+  if (!byte) return;
+  try { await navigator.clipboard.writeText(xem === "hex" ? G.hex(byte) : G.bit(byte)); $("chép").textContent = "Đã chép"; }
+  catch { $("chép").textContent = "Không chép được"; }
+  setTimeout(() => $("chép").textContent = "Chép", 1500);
+});
+$("nútdán").addEventListener("click", () => {
+  try {
+    const b = G.đọcMãMáy($("dán").value);
+    if (!WebAssembly.validate(b)) throw new Error("Đây không phải mô-đun WebAssembly hợp lệ");
+    $("mã").value = G.đọcNgược(b, gói[tiếng]); $("trạngtháidán").className = "trạngthái đúng"; $("trạngtháidán").textContent = `Đọc được ${b.length} byte.`;
+    dịchLại();
+  } catch (e) { $("trạngtháidán").className = "trạngthái sai"; $("trạngtháidán").textContent = "Lỗi: " + e.message; }
+});
+
+// Mở trang: lấy lại bài đang viết dở, nếu không có thì bài mẫu đầu tiên
+const tiếngCũ = đọc("tiếng"), mãCũ = đọc("mã");
+if (tiếngCũ && gói[tiếngCũ]) { tiếng = tiếngCũ; for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.t === tiếng); $("đọcbằng").value = tiếng; }
+else $("đọcbằng").value = "vi";
+if (mãCũ) { $("mã").value = mãCũ; dịchLại(); }
+else { $("mã").value = đổiTiếng(MẪU[0].mã, "vi", tiếng); dịchLại(MẪU[0].chạy); }
+}
+</script>
+<footer class="band" style="padding-top:0">
+  <div class="trong"><p class="ghi">Bản nháp để học, không thay thế ngôn ngữ nào. Đứng trên vai WebAssembly, Unicode và những người đã đưa lập trình về tiếng mẹ đẻ: Hedy, Scratch, 易语言, 文言, قلب, எழில், Portugol, PSeInt... Từ ngữ các tiếng còn có thể chưa tự nhiên; mọi góp ý đều quý. Giấy phép MIT.</p></div>
+</footer>
+</body>
+</html>

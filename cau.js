@@ -1,0 +1,200 @@
+// Tầng 1 -> tầng 3: đọc câu (kiểu "hàm tăng(a, b) { trả_về a + b }") và sinh lệnh chữ.
+// Từ khóa câu lấy từ gói, nên cùng một bộ đọc hiểu được mọi tiếng:
+//   khai báo hàm = mục [0,1]   biến = [0,2]   nếu = [1,[4,127]]   không_thì = [1,5]
+//   trả_về = [1,15]            khi = [2,1]
+// Dấu phép tính là chung cho mọi tiếng: + - * / %  == != < > <= >=  =
+//
+// Ngữ pháp:
+//   bài       := hàm*
+//   hàm       := HÀM tên ( tham_số, ... ) { lệnh* }
+//   lệnh      := BIẾN tên = bt | tên = bt | TRẢ_VỀ bt
+//              | NẾU ( bt ) { lệnh* } [ KHÔNG_THÌ { lệnh* } | KHÔNG_THÌ NẾU ... ]
+//              | KHI ( bt ) { lệnh* }               (dấu ; giữa các lệnh là tùy chọn)
+//   bt        := cộng [ so_sánh cộng ]
+//   cộng      := nhân ( (+|-) nhân )*
+//   nhân      := đơn ( (*|/|%) đơn )*
+//   đơn       := số | tên | tên ( bt, ... ) | ( bt ) | - đơn
+//              | NẾU ( bt ) { bt } KHÔNG_THÌ { bt }  (nếu dùng như một giá trị)
+const { ghép, từCủa, chuẩn, tra: traTừ } = require("./ghep.js");
+
+const VAI = { hàm: [0, 1], biến: [0, 2], nếu: [1, [4, 127]], không_thì: [1, 5], trả_về: [1, 15], khi: [2, 1] };
+const giốngMã = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// Cây tiền tố cho từ khóa câu của gói (đọc từng ký tự như trie.js)
+function câyTừKhóa(gói) {
+  const gốc = {};
+  for (const [w, m] of Object.entries(gói))
+    for (const [vai, [loại, mã]] of Object.entries(VAI))
+      if (m[0] === loại && giốngMã(m[1], mã)) { let n = gốc; for (const ch of Array.from(w)) n = n[ch] ??= {}; n.$ = vai; }
+  const vaiTL = w => { const m = w[0] === "@" && traTừ({}, w); if (!m) return null;
+    for (const [vai, [loại, mã]] of Object.entries(VAI)) if (m[0] === loại && giốngMã(m[1], mã)) return vai; return null; };
+  return w => { if (w[0] === "@") return vaiTL(w); let n = gốc; for (const ch of Array.from(w)) { n = n[ch]; if (!n) return null; } return n.$ ?? null; };
+}
+
+// ---- Bộ tách chữ ----
+function tách(mã, gói) {
+  mã = chuẩn(mã);
+  const tra = câyTừKhóa(gói), ra = [];
+  const mẫu = /(\s+)|(\/\/[^\n]*)|([\p{L}_][\p{L}\p{M}\p{N}_]*|@\d+(?:[.:]\d+)*)|(\d+)|(==|!=|<=|>=|[(){},;=+\-*\/%<>])/uy;
+  let i = 0, dòng = 1;
+  while (i < mã.length) {
+    mẫu.lastIndex = i;
+    const m = mẫu.exec(mã);
+    if (!m) throw new Error(`Dòng ${dòng}: ký tự lạ "${mã[i]}"`);
+    if (m[3] && m[3][0] === "@" && !tra(m[3])) throw new Error(`Dòng ${dòng}: "${m[3]}" không phải từ khóa câu (tên trung lập trong câu chỉ dùng cho @0:1, @0:2, @4.127, @5, @15, @2:1)`);
+    if (m[3]) { const vai = tra(m[3]); ra.push(vai ? { k: "khóa", vai, v: m[3], dòng } : { k: "tên", v: m[3], dòng }); }
+    else if (m[4]) ra.push({ k: "số", v: Number(m[4]), dòng });
+    else if (m[5]) ra.push({ k: "dấu", v: m[5], dòng });
+    dòng += (m[0].match(/\n/g) || []).length; i += m[0].length;
+  }
+  return ra;
+}
+
+// ---- Bộ phân tích: ra cây AST ----
+function phânTích(tk) {
+  let i = 0;
+  const xem = () => tk[i], lấy = () => tk[i++];
+  const chỗ = () => `Dòng ${(tk[i] ?? tk[tk.length - 1] ?? { dòng: 1 }).dòng}`;
+  const là = (v, t = xem()) => t && t.k === "dấu" && t.v === v;
+  const làKhóa = (vai, t = xem()) => t && t.k === "khóa" && t.vai === vai;
+  const cần = v => { if (!là(v)) throw new Error(`${chỗ()}: cần "${v}"${xem() ? `, gặp "${xem().v}"` : ""}`); lấy(); };
+  const cầnTên = () => { const t = lấy(); if (!t || t.k !== "tên") throw new Error(`${chỗ()}: cần một tên${t ? `, gặp "${t.v}"` : ""}`); return t.v; };
+
+  const đơn = () => {
+    const t = xem();
+    if (!t) throw new Error(`${chỗ()}: câu kết thúc giữa chừng`);
+    if (t.k === "số") { lấy(); return { số: t.v }; }
+    if (là("-")) { lấy(); const x = đơn(); return "số" in x ? { số: -x.số } : { op: "-", trái: { số: 0 }, phải: x }; }
+    if (là("(")) { lấy(); const x = biểuThức(); cần(")"); return x; }
+    if (làKhóa("nếu")) {
+      lấy(); cần("("); const đk = biểuThức(); cần(")");
+      cần("{"); const có = biểuThức(); cần("}");
+      if (!làKhóa("không_thì")) throw new Error(`${chỗ()}: "nếu" dùng như giá trị thì cần cả nhánh không_thì`);
+      lấy(); cần("{"); const không = biểuThức(); cần("}");
+      return { chọn: đk, có, không };
+    }
+    if (t.k === "tên") {
+      lấy();
+      if (!là("(")) return { tên: t.v };
+      lấy(); const đối = [];
+      while (!là(")")) { đối.push(biểuThức()); if (là(",")) lấy(); else break; }
+      cần(")"); return { gọi: t.v, đối, dòng: t.dòng };
+    }
+    throw new Error(`${chỗ()}: cần số, tên hoặc "(", gặp "${t.v}"`);
+  };
+  const tầng = (các, dưới) => () => {
+    let tr = dưới();
+    while (xem() && xem().k === "dấu" && các.includes(xem().v)) { const op = lấy().v; tr = { op, trái: tr, phải: dưới() }; }
+    return tr;
+  };
+  const nhân = tầng(["*", "/", "%"], đơn);
+  const cộng = tầng(["+", "-"], nhân);
+  const biểuThức = () => {
+    const tr = cộng();
+    if (xem() && xem().k === "dấu" && ["==", "!=", "<", ">", "<=", ">="].includes(xem().v)) { const op = lấy().v; return { op, trái: tr, phải: cộng() }; }
+    return tr;
+  };
+
+  const khốiLệnh = () => { cần("{"); const ds = []; while (!là("}")) { if (!xem()) throw new Error(`${chỗ()}: thiếu "}"`); ds.push(lệnh()); } lấy(); return ds; };
+  const lệnh = () => {
+    const t = xem(), d = t.dòng;
+    let kq;
+    if (làKhóa("biến")) { lấy(); const tên = cầnTên(); cần("="); kq = { khaiBáo: tên, giáTrị: biểuThức(), dòng: d }; }
+    else if (làKhóa("trả_về")) { lấy(); kq = { trảVề: biểuThức() }; }
+    else if (làKhóa("nếu")) {
+      lấy(); cần("("); const đk = biểuThức(); cần(")");
+      const có = khốiLệnh(); let không = [];
+      if (làKhóa("không_thì")) { lấy(); không = làKhóa("nếu") ? [lệnh()] : khốiLệnh(); }
+      kq = { nếu: đk, có, không };
+    }
+    else if (làKhóa("khi")) { lấy(); cần("("); const đk = biểuThức(); cần(")"); kq = { khi: đk, thân: khốiLệnh() }; }
+    else if (t.k === "tên" && là("=", tk[i + 1])) { lấy(); lấy(); kq = { gán: t.v, giáTrị: biểuThức(), dòng: d }; }
+    else throw new Error(`Dòng ${d}: không hiểu lệnh bắt đầu bằng "${t.v}"`);
+    if (là(";")) lấy();
+    return kq;
+  };
+
+  const dsHàm = [];
+  while (xem()) {
+    if (!làKhóa("hàm")) throw new Error(`${chỗ()}: phải bắt đầu bằng từ khai báo hàm, gặp "${xem().v}"`);
+    lấy(); const tên = cầnTên(), thamSố = []; cần("(");
+    while (!là(")")) { thamSố.push(cầnTên()); if (là(",")) lấy(); else break; }
+    cần(")");
+    dsHàm.push({ tên, thamSố, thân: khốiLệnh() });
+  }
+  if (dsHàm.length === 0) throw new Error("Câu rỗng: chưa có hàm nào");
+  return dsHàm;
+}
+
+// ---- Sinh lệnh tầng 3 bằng từ của chính gói đó ----
+const PHÉP = { "+": 106, "-": 107, "*": 108, "/": 109, "%": 111, "==": 70, "!=": 71, "<": 72, ">": 74, "<=": 76, ">=": 78 };
+
+function sinh(dsHàm, gói) {
+  const từ = (loại, mã) => từCủa(gói, loại, mã);
+  const W = {
+    hàm: từ(0, 1), biến: từ(0, 2), lấy: từ(1, 32), gán: từ(1, 33), nạp: từ(1, 65), nếu: từ(1, [4, 127]),
+    nếuLàm: từ(1, [4, 64]), khôngThì: từ(1, 5), khối: từ(1, [2, 64]), lặp: từ(1, [3, 64]), thoát: từ(1, 12),
+    thoátNếu: từ(1, 13), bằngKhông: từ(1, 69), trảVề: từ(1, 15), gọi: từ(1, 16), hết: từ(1, 11),
+  };
+  const sốThamSố = new Map(dsHàm.map(h => [h.tên, h.thamSố.length]));
+  const ra = [];
+  for (const h of dsHàm) {
+    const chỗBiến = new Map(); h.thamSố.forEach((t, k) => {
+      if (chỗBiến.has(t)) throw new Error(`Hàm "${h.tên}": tham số "${t}" bị lặp`);
+      chỗBiến.set(t, k);
+    });
+    const dòng = []; let thụt = 1;
+    const viết = s => dòng.push("  ".repeat(thụt) + s);
+    const mở = s => { viết(s); thụt++; }, đóng = () => { thụt--; viết(W.hết); };
+    const tìm = (tên, d) => { if (!chỗBiến.has(tên)) throw new Error(`Dòng ${d ?? "?"}: hàm "${h.tên}" chưa có biến "${tên}"`); return chỗBiến.get(tên); };
+
+    const bt = n => {
+      if ("số" in n) {
+        if (!Number.isInteger(n.số) || n.số < -2147483648 || n.số > 2147483647) throw new Error(`Số ${n.số} vượt quá i32`);
+        viết(`${W.nạp} ${n.số}`);
+      }
+      else if ("tên" in n) viết(`${W.lấy} ${tìm(n.tên)}`);
+      else if ("gọi" in n) {
+        if (!sốThamSố.has(n.gọi)) throw new Error(`Dòng ${n.dòng}: không có hàm "${n.gọi}"`);
+        if (sốThamSố.get(n.gọi) !== n.đối.length) throw new Error(`Dòng ${n.dòng}: hàm "${n.gọi}" cần ${sốThamSố.get(n.gọi)} đối, đưa ${n.đối.length}`);
+        n.đối.forEach(bt); viết(`${W.gọi} ${n.gọi}`);
+      }
+      else if ("chọn" in n) { bt(n.chọn); mở(W.nếu); bt(n.có); thụt--; mở(W.khôngThì); bt(n.không); đóng(); }
+      else { bt(n.trái); bt(n.phải); viết(từ(1, PHÉP[n.op])); }
+    };
+    const lệnh = l => {
+      if ("khaiBáo" in l) {
+        if (chỗBiến.has(l.khaiBáo)) throw new Error(`Dòng ${l.dòng}: biến "${l.khaiBáo}" đã có rồi`);
+        bt(l.giáTrị); chỗBiến.set(l.khaiBáo, chỗBiến.size); viết(`${W.gán} ${chỗBiến.get(l.khaiBáo)}`);
+      }
+      else if ("gán" in l) { const k = tìm(l.gán, l.dòng); bt(l.giáTrị); viết(`${W.gán} ${k}`); }
+      else if ("trảVề" in l) { bt(l.trảVề); viết(W.trảVề); }
+      else if ("nếu" in l) {
+        bt(l.nếu); mở(W.nếuLàm); l.có.forEach(lệnh);
+        if (l.không.length) { thụt--; mở(W.khôngThì); l.không.forEach(lệnh); }
+        đóng();
+      }
+      else if ("khi" in l) {                           // khối { lặp { nếu sai thì thoát; thân; quay lại } }
+        mở(W.khối); mở(W.lặp);
+        bt(l.khi); viết(W.bằngKhông); viết(`${W.thoátNếu} 1`);
+        l.thân.forEach(lệnh); viết(`${W.thoát} 0`);
+        đóng(); đóng();
+      }
+    };
+    h.thân.forEach(lệnh);
+    const cuối = h.thân[h.thân.length - 1];
+    if (!cuối || !("trảVề" in cuối)) viết(`${W.nạp} 0`);  // chưa trả về gì thì trả 0
+    dòng.push(W.hết);
+    const sốBiến = chỗBiến.size - h.thamSố.length;
+    ra.push(`${W.hàm} ${h.tên} ${h.thamSố.length}`, ...(sốBiến ? [`  ${W.biến} ${sốBiến}`] : []), ...dòng);
+  }
+  return ra.join("\n");
+}
+
+// Đi trọn: câu -> từ khóa -> AST -> lệnh chữ -> byte
+function biênDịch(câu, gói) {
+  const tk = tách(câu, gói), ast = phânTích(tk), hợpNgữ = sinh(ast, gói), byte = ghép(hợpNgữ, gói);
+  return { tk, ast, hợpNgữ, byte };
+}
+
+module.exports = { tách, phânTích, sinh, biênDịch };

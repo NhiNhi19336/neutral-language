@@ -1,0 +1,14 @@
+// Faktorial dan Fibonacci dengan perulangan. node chay.js vi-du/giai-thua-fib.id.cau fib 10
+fungsi faktorial(n) {
+  variabel r = 1
+  selama (n > 1) { r = r * n; n = n - 1 }
+  kembalikan r
+}
+
+fungsi fib(n) {
+  variabel a = 0; variabel b = 1; variabel i = 0
+  selama (i < n) { variabel t = a + b; a = b; b = t; i = i + 1 }
+  kembalikan a
+}
+
+fungsi maks(x, y) { kembalikan jika (x > y) { x } selain_itu { y } }

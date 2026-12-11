@@ -1,0 +1,11 @@
+{
+  "fungsi": [0, 1, 0], "variabel": [0, 2, 0],
+  "ambil": [1, 32, 1], "atur": [1, 33, 1], "atur_simpan": [1, 34, 1], "konstanta": [1, 65, 1],
+  "tambah": [1, 106, 0], "kurang": [1, 107, 0], "kali": [1, 108, 0], "bagi": [1, 109, 0], "sisa": [1, 111, 0],
+  "lebih_besar": [1, 74, 0], "lebih_kecil": [1, 72, 0], "sama": [1, 70, 0], "tidak_sama": [1, 71, 0],
+  "lebih_besar_sama": [1, 78, 0], "lebih_kecil_sama": [1, 76, 0], "sama_nol": [1, 69, 0],
+  "jika": [1, [4, 127], 0], "jika_lakukan": [1, [4, 64], 0], "selain_itu": [1, 5, 0],
+  "blok": [1, [2, 64], 0], "ulangi": [1, [3, 64], 0], "keluar": [1, 12, 1], "keluar_jika": [1, 13, 1],
+  "kembalikan": [1, 15, 0], "panggil": [1, 16, 1], "buang": [1, 26, 0], "selesai": [1, 11, 0],
+  "selama": [2, 1, 0]
+}

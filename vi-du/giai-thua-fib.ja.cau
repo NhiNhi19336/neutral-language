@@ -1,0 +1,14 @@
+// 階乗とフィボナッチ（ループ）。実行: node chay.js vi-du/giai-thua-fib.ja.cau fib 10
+関数 階乗(n) {
+  変数 r = 1
+  間 (n > 1) { r = r * n; n = n - 1 }
+  返す r
+}
+
+関数 fib(n) {
+  変数 a = 0; 変数 b = 1; 変数 i = 0
+  間 (i < n) { 変数 t = a + b; a = b; b = t; i = i + 1 }
+  返す a
+}
+
+関数 最大(x, y) { 返す もし (x > y) { x } でなければ { y } }

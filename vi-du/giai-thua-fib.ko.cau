@@ -1,0 +1,14 @@
+// 계승과 피보나치 (반복). 실행: node chay.js vi-du/giai-thua-fib.ko.cau fib 10
+함수 계승(n) {
+  변수 r = 1
+  동안 (n > 1) { r = r * n; n = n - 1 }
+  반환 r
+}
+
+함수 fib(n) {
+  변수 a = 0; 변수 b = 1; 변수 i = 0
+  동안 (i < n) { 변수 t = a + b; a = b; b = t; i = i + 1 }
+  반환 a
+}
+
+함수 최대(x, y) { 반환 만약 (x > y) { x } 아니면 { y } }

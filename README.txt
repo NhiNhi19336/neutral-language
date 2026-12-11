@@ -1,0 +1,188 @@
+Ngôn ngữ trung lập: lõi là số, tiếng nào cũng chỉ là vỏ nạp vào (goi/*.json).
+
+Nguyên tắc
+----------
+Lõi là quy ước chung của mã máy: mỗi nghĩa (lấy, gán, cộng, nếu...) là một con số của
+WebAssembly. Không có bản gốc bằng tiếng nào để dịch ra. Tiếng Việt, tiếng Anh, tiếng Nhật...
+đều chỉ là lớp hiển thị, ngang hàng nhau: "gán", "set", "置く" cùng trỏ thẳng tới lệnh 33.
+Danh sách nghĩa nằm ở LÕI trong ghep.js, không nằm trong gói nào.
+Gói nào thiếu tên cho một nghĩa thì nghĩa đó hiện bằng tên trung lập: @ và số lệnh
+(@33, @4.127, @0:1). Viết thẳng @33 cũng ghép được, không cần gói nào:  vi-du/cong.so.lenh
+
+Lời cảm ơn
+----------
+Dự án này đứng trên vai những người đi trước. Nó là một bản nháp để học và thử ý tưởng,
+không nhằm thay thế ngôn ngữ hay công cụ nào. Người viết làm nó vì muốn đọc code bằng tiếng
+mẹ đẻ cho đỡ ngại, và mong nó là một nguồn cảm hứng học tập nhỏ.
+
+Xin cảm ơn:
+- WebAssembly và cộng đồng đã soạn chuẩn này: toàn bộ lõi là các số lệnh của họ.
+- Unicode: nhờ chuẩn chữ và cách chuẩn hóa NFC mà 13 thứ tiếng nằm chung một tệp được.
+- Node.js: chạy được mọi thứ ở đây mà không cần cài thêm gì.
+- DWARF, nơi cách ghi số LEB128 được dùng từ trước khi WebAssembly dùng lại.
+- Những người đã làm cho việc lập trình bằng tiếng mẹ đẻ thành có thật, mỗi người một cách:
+  Hedy, Scratch (khối lệnh dịch ra nhiều tiếng), 易语言, 文言 (wenyan-lang), قلب (Qalb),
+  எழில் (Ezhil), Portugol, PSeInt, và nhiều dự án khác mà danh sách này chưa kể hết.
+- Những người nói các thứ tiếng trong goi/: từ ngữ ở đây chọn theo cách dạy lập trình thường
+  gặp, chắc chắn còn chỗ chưa tự nhiên. Mọi góp ý sửa từ đều được trân trọng.
+
+Cần Node.js (bản 18 trở lên). Không cần cài thêm gì. Chạy từng bài:  node tên-file.js
+Chạy toàn bộ bài thử:  node chay-tat-ca.js   (hoặc npm test)
+
+tang4.js      44 byte WebAssembly viết tay (hàm cộng), không có chữ nào
+tang3.js      bộ ghép lệnh + 3 gói ngôn ngữ (vi, en, ja) ra cùng byte
+trie.js       từ khóa lưu theo từng ký tự (cây tiền tố)
+dich.js, thu.js, may-ao.viet   bộ dịch từ khóa Việt -> JavaScript (giàn giáo)
+nhieu-tang.js một câu tiếng Việt đi qua đủ các tầng tới byte rồi chạy
+ngay1.js      ngày 1: nếu / không_thì / hết ở tầng lệnh
+ghep.js       tầng 3 <-> 4: ghép chữ ra byte, tháo byte, đọc ngược byte ra chữ của gói bất kỳ
+cau.js        tầng 1 -> 3: bộ đọc câu (nếu, không_thì, khi, biến, so sánh, gọi hàm)
+ngay2.js      ngày 2: số lớn (LEB128) và vòng lặp viết tay ở tầng 3 (giai thừa)
+ngay3.js      ngày 3: câu có nếu / không_thì / khi / so sánh (fib, ước chung, phân loại)
+ngay4.js      ngày 4: một chương trình viết bằng mọi tiếng có gói ra cùng một dãy byte
+chay.js       chạy bài của bạn:  node chay.js vi-du/giai-thua-fib.vi.cau fib 10
+                node chay.js vi-du/lon-nhat.vi.lenh --may   (in mã máy: hex và bit)
+                node chay.js vi-du/lon-nhat.vi.lenh --doc @   (in chỉ bằng số lệnh, không tiếng nào)
+                node chay.js bai.hex   (mã máy viết bằng hex hoặc bit, tệp .hex/.bit, đọc ngược ra chữ)
+chay-tat-ca.js  chạy mọi bài thử, in đạt / hỏng
+choi-thu.html   trang chạy thử: mở bằng trình duyệt, gõ câu bằng 13 tiếng, chạy ngay,
+                xem tầng 3 và mã máy (hex/bit), dán mã máy để đọc ngược. Không cần mạng.
+trang-mau.html  khuôn của trang; tao-trang.js nhúng ghep.js, cau.js, goi/ vào để ra choi-thu.html
+                (sửa bộ ghép hay thêm gói xong thì chạy lại: node tao-trang.js)
+vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng 3, bài viết bằng @số lệnh
+
+Nhật ký
+- Ngày 0: tầng 4 và 3, ba gói ngôn ngữ, một câu qua đủ tầng.
+- Ngày 1: rẽ nhánh nếu / không_thì (lớnNhất(7,3)=7).
+- Việc kế: để bộ phân tích hiểu "nếu" trong câu; sau đó vòng lặp; thêm một ngôn ngữ nữa.
+- Ngày 2 (11/12/2026): sửa số lớn, bộ phân tích hiểu nếu / không_thì / so sánh, vòng khi,
+  biến cục bộ, nhiều hàm gọi nhau; thêm gói ko (Hàn) và fr (Pháp); en, ja đủ từ như vi;
+  bài thử chung; giấy phép MIT.
+  Thêm: in mã máy (hex, bit) và đọc mã máy ngược ra chữ (node chay.js ... --may).
+- Ngày 3 (11/12/2026): ghi nguyên tắc lên đầu; tên trung lập @số cho từ gói chưa có;
+  thêm 8 gói: zh (Trung), ar (Ả Rập), hi (Hindi), ru (Nga), id (Indonesia),
+  pt (Bồ Đào Nha, Brasil), de (Đức), es (Tây Ban Nha), tổng 13 tiếng; bài mẫu cho mỗi tiếng;
+  trang chạy thử 13 thẻ tiếng.
+- Việc kế: chuỗi và mảng (bộ nhớ), số thực (f64), in ra màn hình (nhập hàm từ ngoài),
+  thêm gói tiếng khác (ai cũng thêm được, xem bên dưới).
+
+
+Bốn tầng
+--------
+Tầng 1  câu       hàm fib(n) { biến a = 0 ... trả_về a }        (cau.js)
+Tầng 3  lệnh chữ  hàm fib 1 / biến 4 / nạp 0 / gán 1 / ...        (ghep.js)
+Tầng 4  byte      00 61 73 6D ...  (mã máy WebAssembly, chạy ở Node hay trình duyệt)
+        Đây là mã máy của máy ảo WebAssembly. Lúc chạy, Node / trình duyệt dịch tiếp nó ra mã
+        của CPU thật (x86, ARM), nên cùng một dãy byte chạy được trên mọi máy.
+Từ khóa ở cả tầng 1 và 3 đều lấy từ gói, nên cùng một câu viết bằng tiếng nào cũng ra cùng byte.
+Tên hàm, tên biến là của người viết, không thuộc gói nào.
+
+
+Câu (tầng 1)
+------------
+  hàm giaiThừa(n) {
+    biến kq = 1
+    khi (n > 1) { kq = kq * n; n = n - 1 }
+    trả_về kq
+  }
+  hàm lớnNhất(x, y) { trả_về nếu (x > y) { x } không_thì { y } }
+
+  - biến x = ...      khai báo biến (chỉ số nguyên 32 bit)
+  - x = ...           gán lại (gán được cả tham số)
+  - nếu (...) { } không_thì { }        không_thì nếu ... cũng được
+  - nếu (...) { a } không_thì { b }    dùng như một giá trị
+  - khi (...) { }     vòng lặp
+  - trả_về ...        hàm chưa trả gì thì trả 0
+  - phép tính: + - * / %   so sánh: == != < > <= >= (ra 1 hoặc 0)
+  - gọi hàm: tên(đối, ...), gọi được hàm khai báo sau, gọi lại chính nó
+  - ; giữa các lệnh là tùy chọn; // là chú thích
+
+
+Bảng từ của các gói
+-------------------
+Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu.
+Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
+tài liệu WebAssembly, chỉ để tra. Đủ 30 từ của mỗi tiếng nằm trong goi/<mã>.json.
+
+hàm                         @0:1                        khai báo hàm (tên, số tham số)
+biến                        @0:2                        số biến cục bộ
+lấy                         @32                         local.get
+gán                         @33                         local.set
+gán_giữ                     @34                         local.tee
+nạp                         @65                         i32.const
+cộng trừ nhân chia dư       @106 @107 @108 @109 @111    i32.add sub mul div_s rem_s
+lớn_hơn nhỏ_hơn bằng khác   @74 @72 @70 @71             i32.gt_s lt_s eq ne
+lớn_hơn_bằng nhỏ_hơn_bằng   @78 @76                     i32.ge_s le_s
+bằng_không                  @69                         i32.eqz
+nếu                         @4.127                      if, có giá trị
+nếu_làm                     @4.64                       if, không có giá trị
+không_thì                   @5                          else
+khối                        @2.64                       block
+lặp                         @3.64                       loop
+thoát thoát_nếu             @12 @13                     br br_if
+trả_về                      @15                         return
+gọi                         @16                         call (gọi hàm theo tên)
+bỏ                          @26                         drop
+hết                         @11                         end
+khi                         @2:1                        vòng lặp, chỉ dùng trong câu
+
+6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):
+
+vi  hàm  biến  nếu  không_thì  trả_về  khi   (Tiếng Việt)
+en  fn  local  if  else  return  while   (English)
+zh  函数  变量  如果  否则  返回  当   (中文)
+ar  دالة  متغير  إذا  وإلا  أرجع  طالما   (العربية)
+hi  फलन  चर  यदि  अन्यथा  लौटाओ  जबतक   (हिन्दी)
+ru  функция  переменная  если  иначе  вернуть  пока   (Русский)
+ja  関数  変数  もし  でなければ  返す  間   (日本語)
+ko  함수  변수  만약  아니면  반환  동안   (한국어)
+id  fungsi  variabel  jika  selain_itu  kembalikan  selama   (Bahasa Indonesia)
+pt  função  variável  se  senão  retorne  enquanto   (Português (Brasil))
+fr  fonction  variable  si  sinon  retourner  tant_que   (Français)
+de  funktion  variable  wenn  sonst  gib_zurück  solange   (Deutsch)
+es  función  variable  si  sino  devolver  mientras   (Español)
+
+Từ của zh, ar, hi, ru, id, pt, de, es chọn theo từ hay dùng khi dạy lập trình bằng tiếng đó.
+Người dùng tiếng nào thấy từ chưa tự nhiên thì sửa goi/<mã>.json; bài thử sẽ kiểm lại.
+
+Thêm một tiếng mới
+------------------
+1. Chép một gói bất kỳ thành goi/<mã-tiếng>.json, đổi từ bên trái, giữ nguyên số bên phải.
+   Không cần đủ 30 từ: nghĩa nào chưa đặt tên thì hiện @số. Để viết câu (tầng 1) chỉ cần 6 từ:
+   [0,1] hàm, [0,2] biến, [4,127] nếu, 5 không_thì, 15 trả_về, [2,1] khi. Thiếu cả 6 thì vẫn
+   viết câu được bằng @0:1, @0:2, @4.127, @5, @15, @2:1.
+2. Viết vi-du/giai-thua-fib.<mã-tiếng>.cau theo mẫu các tệp kia (bài thử chạy bài này cho mọi gói).
+   Thêm tên tiếng vào danh sách TIẾNG trong trang-mau.html rồi chạy node tao-trang.js.
+3. node chay-tat-ca.js  -> bài thử tự kiểm gói mới đủ từ, không trùng nghĩa,
+   và ra đúng cùng byte với bản tiếng Việt.
+
+
+Những gì ngày 2 và 3 đã đổi trong file cũ
+-----------------------------------------
+- ghep.js: viết lại. Số và độ dài ghi bằng LEB128 (trước đây "nạp 100" ra -28, thân hàm dài
+  hơn 127 byte thì hỏng). Chuẩn hóa NFC (gõ kiểu tổ hợp vẫn đúng). Thêm: biến cục bộ, nhiều
+  hàm trong một bài, gọi hàm theo tên, báo lỗi số sai, tháo(), đọcNgược(), đổiVỏ().
+  Bài cũ vẫn ra đúng byte như trước (44 byte của tang4 vẫn trùng).
+- tang3.js: bỏ bản ghép riêng (bản cũ đẩy nguyên dãy [4,127] vào thân nên "nếu" hỏng, và đọc
+  goi/ theo thư mục đang đứng thay vì thư mục của file), dùng chung ghep.js. Bài lỗi thử đổi
+  từ "nhân" sang "nhân_đôi" vì "nhân" giờ là từ thật (phép nhân).
+- dich.js: chuẩn hóa NFC trước khi dịch; thêm nếu -> if, không_thì -> else, lặp -> for;
+  phần ${...} trong chuỗi ` giờ được dịch như mã.
+- thu.js: đọc may-ao.viet theo thư mục của file; nhận tên tệp khác làm đối số.
+- ngay1.js: dòng "thân hàm" trước in 17 byte cuối, lẫn 2 byte số hàm và độ dài; giờ in đúng
+  phần lệnh.
+- goi/vi.json: giữ mọi từ cũ, thêm từ mới. goi/en.json, goi/ja.json: giữ 4 từ cũ, thêm đủ.
+- tang4.js, trie.js, nhieu-tang.js, may-ao.viet: không đổi.
+- Tên trung lập (@số): ghep.js có danh sách LÕI; từCủa() không còn báo lỗi "gói thiếu từ" mà
+  trả về @số; ghép() và bộ đọc câu nhận @33, @4.127, @0:1. chay.js nhận tệp viết bằng @ và có
+  --doc @ (in chỉ bằng số lệnh). Trang chạy thử có thêm "Chỉ số lệnh (@)" ở ô "Đọc bằng".
+- Thêm trang chạy thử choi-thu.html (dựng từ trang-mau.html bằng tao-trang.js), dùng chung
+  mã ghep.js và cau.js, không viết lại.
+- Ngày 3: thêm goi/zh, ar, hi, ru, id, pt, de, es.json và vi-du/giai-thua-fib.<tiếng>.cau
+  cho 8 tiếng đó. ngay4.js viết lại: dựng bài của mọi gói từ bản vi (chỉ thay 6 từ khóa câu),
+  so byte, rồi đọc ngược bằng mọi gói và bằng @. trang-mau.html: 13 thẻ tiếng theo thứ tự
+  en, vi, zh, ar, hi, ru, ja, ko, id, pt, fr, de, es; ô mã để dir="ltr" cho tiếng viết từ
+  phải sang trái. chay-tat-ca.js: thêm bài thử cho các gói mới, tên @ và trang chạy thử.
+
+
+Giấy phép: MIT (xem LICENSE).
