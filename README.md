@@ -90,7 +90,9 @@ Most of us share the same feeling, don't we:
 
 > "If I have seen further, it is by standing on the shoulders of giants."
 > (Isaac Newton, letter to Robert Hooke, 1675)
-
+​Sorry if u think me crazy :((
+> @96 _() { @15 1214849313 } (that's "Hi!!" in pure @opcode)
+​Can you help me make my dream come true? Imagine decoupling code logic from human text: AI writes ultra-compact @opcode with zero syntax errors, while any human on Earth inspects it in their native language
 ## Related projects
 
 The wish to code in your own language is old, and many people have built it well, each in their own way. This project differs mainly in its method: words map directly to WebAssembly opcodes, with no intermediate language, and machine code reads back into any pack.
