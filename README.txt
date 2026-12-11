@@ -48,6 +48,7 @@ chay.js       chạy bài của bạn:  node chay.js vi-du/giai-thua-fib.vi.cau 
                 node chay.js vi-du/lon-nhat.vi.lenh --may   (in mã máy: hex và bit)
                 node chay.js vi-du/lon-nhat.vi.lenh --doc @   (in chỉ bằng số lệnh, không tiếng nào)
                 node chay.js bai.hex   (mã máy viết bằng hex hoặc bit, tệp .hex/.bit, đọc ngược ra chữ)
+README.md     giới thiệu ngắn bằng tiếng Anh (GitHub hiện tệp này ở trang kho)
 chay-tat-ca.js  chạy mọi bài thử, in đạt / hỏng
 thu-ngau-nhien.js  rà mã máy: hàng nghìn biểu thức và câu lệnh ngẫu nhiên (hạt giống cố định),
                 so kết quả với bản tính lại bằng JavaScript theo phép tính 32 bit
@@ -170,6 +171,7 @@ Thêm một tiếng mới
 
 Những gì ngày 2 và 3 đã đổi trong file cũ
 -----------------------------------------
+- Thêm README.md: giới thiệu ngắn bằng tiếng Anh, có mục dự án tương tự.
 - README.txt: thêm link trang chạy thử ở đầu. trang-mau.html: căn đều hai bên các đoạn chữ.
 - ghep.js: viết lại. Số và độ dài ghi bằng LEB128 (trước đây "nạp 100" ra -28, thân hàm dài
   hơn 127 byte thì hỏng). Chuẩn hóa NFC (gõ kiểu tổ hợp vẫn đúng). Thêm: biến cục bộ, nhiều
