@@ -18,6 +18,8 @@ So:
 - **The same program in any of 13 languages compiles to the same machine instructions.** Only the names the writer chose (function and variable names) can differ; with the same names, the bytes are identical. The tests check this.
 - **Machine code reads back into any language.** Paste the bytes and read them as Vietnamese, Arabic, Hindi or any other pack.
 - **A missing word is never borrowed from another language.** If a pack has no word for a meaning, it shows as a neutral name: `@` plus the opcode, such as `@33`. You can write a whole program in `@` names with no pack at all.
+- If you're bored with life and choose violence, we even support: @96 _() { @15 1214849313 }
+
 
 The same function in three of the 13 languages:
 
