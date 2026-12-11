@@ -1,5 +1,9 @@
 Ngôn ngữ trung lập: lõi là số, tiếng nào cũng chỉ là vỏ nạp vào (goi/*.json).
 
+Chạy thử ngay trên trình duyệt, không cần cài gì (13 tiếng, xem mã máy, đọc ngược):
+https://claude.ai/artifact/7t1q7YN46MWqavi6k1SwxH
+Trang này cũng có sẵn trong kho: mở choi-thu.html bằng trình duyệt.
+
 Nguyên tắc
 ----------
 Lõi là quy ước chung của mã máy: mỗi nghĩa (lấy, gán, cộng, nếu...) là một con số của
@@ -166,6 +170,7 @@ Thêm một tiếng mới
 
 Những gì ngày 2 và 3 đã đổi trong file cũ
 -----------------------------------------
+- README.txt: thêm link trang chạy thử ở đầu. trang-mau.html: căn đều hai bên các đoạn chữ.
 - ghep.js: viết lại. Số và độ dài ghi bằng LEB128 (trước đây "nạp 100" ra -28, thân hàm dài
   hơn 127 byte thì hỏng). Chuẩn hóa NFC (gõ kiểu tổ hợp vẫn đúng). Thêm: biến cục bộ, nhiều
   hàm trong một bài, gọi hàm theo tên, báo lỗi số sai, tháo(), đọcNgược(), đổiVỏ().
