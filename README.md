@@ -3,7 +3,8 @@
 A small programming language whose core is WebAssembly opcode numbers. Every human language, English included, is only a display layer loaded from a word list in `goi/*.json`.
 
 **Try it in the browser, nothing to install:** https://claude.ai/artifact/7t1q7YN46MWqavi6k1SwxH
-(the same page is in this repo as `choi-thu.html`, and it works offline)
+(the same page is in this repo as `choi-thu.html`, and it works offline).
+It opens in English; pick another language and the whole page, the samples, their names and the error messages switch to it.
 
 The full documentation is in Vietnamese in `README.txt`. This page is a short English introduction.
 

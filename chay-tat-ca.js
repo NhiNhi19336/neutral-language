@@ -169,5 +169,47 @@ console.log("11. Rà soát mã máy và lỗi lúc chạy");
   thử("đọc mã máy có nhập hàm từ ngoài: báo rõ, không đọc sai", () => phảiLỗi(() => tháo(đọcMãMáy("00 61 73 6D 01 00 00 00 01 04 01 60 00 00 02 07 01 01 6D 01 66 00 00")), "nhập hàm từ ngoài"));
 }
 
+console.log("12. Trang thuần một tiếng: chữ trên trang, bài mẫu, báo lỗi");
+{
+  const U = require("./giao-dien.js"), { từCủa } = require("./ghep.js");
+  const mã = U.TIẾNG.map(x => x[0]);
+  thử("13 tiếng, trùng với các gói", () => bằng([...mã].sort(), góiCóSẵn()));
+  const khóa = o => Object.keys(o).sort();
+  for (const t of mã) {
+    thử(`${t}: đủ chữ trên trang`, () => bằng(khóa(U.GIAO[t]).filter(k => U.GIAO[t][k].trim()), khóa(U.GIAO.en)));
+    thử(`${t}: đủ tên trong bài mẫu, không tên nào trùng nhau`, () => bằng(new Set(U.TÊN[t]).size, U.KHÓA_TÊN.length));
+    if (t !== "vi") thử(`${t}: đủ câu báo lỗi`, () => bằng(khóa(U.LỖI[t]).filter(k => U.LỖI[t][k].trim()), khóa(U.LỖI.en)));
+  }
+  const mong = [55, -1, 12, 6765, 7];
+  const CHỈ_VIỆT = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịĩọỏốồổỗộớờởỡợụủũứừửữựỳỵỷỹ]/i;
+  for (const t of mã) {
+    const gói = nạpGói(t), từ = new Set(Object.keys(gói));
+    thử(`${t}: tên trong bài mẫu không trùng từ nào của gói`, () => bằng(U.TÊN[t].filter(x => từ.has(x)), []));
+    thử(`${t}: 5 bài mẫu ghép được và chạy đúng`, () => bằng(U.MẪU.map((_, i) => {
+      const b = U.bàiMẫu(i, t, gói), byte = b.mã.includes("{") ? biênDịch(b.mã, gói).byte : ghép(b.mã, gói);
+      return chạy(byte)[b.chạy[0]](...b.chạy[1]);
+    }), mong));
+    thử(`${t}: bài mẫu thuần tiếng ${t}`, () => {
+      const lẫn = [];
+      for (let i = 0; i < U.MẪU.length; i++) {
+        const b = U.bàiMẫu(i, t, gói), chữ = b.mã + " " + b.tên;
+        if (/⟨/.test(chữ)) lẫn.push(i + ": còn chỗ trống");
+        if (t !== "vi" && CHỈ_VIỆT.test(chữ)) lẫn.push(i + ": lẫn chữ Việt");
+        if (!["en", "vi", "id", "pt", "fr", "de", "es"].includes(t) && /[A-Za-z]/.test(b.mã.replace(/^#.*$/m, ""))) lẫn.push(i + ": lẫn chữ Latin");
+      }
+      return bằng(lẫn, []);
+    });
+  }
+  const hỏngVi = ["hàm f(a) { trả_về b }", "hàm f(a) { trả_về a $ }", "hàm f(a { trả_về a }", "hàm f(a,a) { trả_về a }", "hàm f(a) { trả_về f(a,a) }", "x = 1"];
+  const lỗiVi = hỏngVi.map(c => { try { biênDịch(c, vi); } catch (e) { return e.message; } }).concat(
+    ["hàm f 1\nxyz\nhết", "hàm f 1\nlấy\nhết", "hàm f 0\nhết\nhàm f 0\nhết"].map(c => { try { ghép(c, vi); } catch (e) { return e.message; } }),
+    ["chia cho 0", "gọi hàm lồng nhau quá sâu (đệ quy không dừng?)"]);
+  for (const t of mã.filter(x => x !== "vi"))
+    thử(`${t}: báo lỗi bằng tiếng ${t}, không còn câu tiếng Việt`, () => bằng(lỗiVi.filter(m => U.dịchLỗi(m, t, nạpGói(t)) === m), []));
+  thử("báo lỗi đổi đúng từ khóa của tiếng đang chọn", () => bằng(U.dịchLỗi('Dòng 1: "nếu" dùng như giá trị thì cần cả nhánh không_thì', "ja", nạpGói("ja")), "1 行目: 値として使う「もし」には「でなければ」の枝が必要です"));
+  thử("tiếng Việt giữ nguyên câu báo lỗi gốc", () => bằng(U.dịchLỗi(lỗiVi[0], "vi", vi), lỗiVi[0]));
+  thử("trang mở bằng tiếng Anh", () => /let tiếng = "en"/.test(fs.readFileSync(path.join(thư, "trang-mau.html"), "utf8")));
+}
+
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);
 if (hỏng.length) { console.log("Hỏng:", hỏng.join(" | ")); process.exit(1); }

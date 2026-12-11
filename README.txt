@@ -54,8 +54,10 @@ thu-ngau-nhien.js  rà mã máy: hàng nghìn biểu thức và câu lệnh ng�
                 so kết quả với bản tính lại bằng JavaScript theo phép tính 32 bit
 choi-thu.html   trang chạy thử: mở bằng trình duyệt, gõ câu bằng 13 tiếng, chạy ngay,
                 xem tầng 3 và mã máy (hex/bit), dán mã máy để đọc ngược. Không cần mạng.
-trang-mau.html  khuôn của trang; tao-trang.js nhúng ghep.js, cau.js, goi/ vào để ra choi-thu.html
-                (sửa bộ ghép hay thêm gói xong thì chạy lại: node tao-trang.js)
+trang-mau.html  khuôn của trang; tao-trang.js nhúng ghep.js, cau.js, giao-dien.js, goi/ vào để ra
+                choi-thu.html (sửa bộ ghép, giao diện hay thêm gói xong thì chạy lại: node tao-trang.js)
+giao-dien.js  chữ trên trang, bài mẫu (tên hàm, tên biến, chú thích) và câu báo lỗi cho cả 13 tiếng.
+                Trang mở bằng tiếng Anh; chọn tiếng nào thì cả trang và bài mẫu ra thuần tiếng đó.
 vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng 3, bài viết bằng @số lệnh
 
 Nhật ký
@@ -155,7 +157,8 @@ de  funktion  variable  wenn  sonst  gib_zurück  solange   (Deutsch)
 es  función  variable  si  sino  devolver  mientras   (Español)
 
 Từ của zh, ar, hi, ru, id, pt, de, es chọn theo từ hay dùng khi dạy lập trình bằng tiếng đó.
-Người dùng tiếng nào thấy từ chưa tự nhiên thì sửa goi/<mã>.json; bài thử sẽ kiểm lại.
+Người dùng tiếng nào thấy từ chưa tự nhiên thì sửa goi/<mã>.json (từ khóa) hoặc giao-dien.js
+(chữ trên trang, tên trong bài mẫu, câu báo lỗi); bài thử sẽ kiểm lại.
 
 Thêm một tiếng mới
 ------------------
@@ -164,7 +167,8 @@ Thêm một tiếng mới
    [0,1] hàm, [0,2] biến, [4,127] nếu, 5 không_thì, 15 trả_về, [2,1] khi. Thiếu cả 6 thì vẫn
    viết câu được bằng @0:1, @0:2, @4.127, @5, @15, @2:1.
 2. Viết vi-du/giai-thua-fib.<mã-tiếng>.cau theo mẫu các tệp kia (bài thử chạy bài này cho mọi gói).
-   Thêm tên tiếng vào danh sách TIẾNG trong trang-mau.html rồi chạy node tao-trang.js.
+   Trong giao-dien.js thêm tiếng vào TIẾNG, thêm một bộ GIAO, TÊN và LỖI (chép bộ en rồi dịch),
+   rồi chạy node tao-trang.js.
 3. node chay-tat-ca.js  -> bài thử tự kiểm gói mới đủ từ, không trùng nghĩa,
    và ra đúng cùng byte với bản tiếng Việt.
 
@@ -173,6 +177,13 @@ Những gì ngày 2 và 3 đã đổi trong file cũ
 -----------------------------------------
 - Thêm README.md: giới thiệu ngắn bằng tiếng Anh, có mục dự án tương tự.
 - README.txt: thêm link trang chạy thử ở đầu. trang-mau.html: căn đều hai bên các đoạn chữ.
+- Trang chạy thử thuần một tiếng: thêm giao-dien.js. Trang mở bằng tiếng Anh; chọn tiếng nào thì
+  chữ trên trang, tên bài mẫu, tên hàm, tên biến, chú thích và câu báo lỗi đều bằng tiếng đó,
+  không pha tiếng khác. Mã tự viết thì đổi tiếng chỉ đổi từ khóa, tên người viết đặt giữ nguyên.
+  trang-mau.html: bỏ chữ và bài mẫu tiếng Việt viết cứng, lấy từ giao-dien.js; tiếng Ả Rập
+  đặt hướng chữ phải sang trái cho cả trang; nhớ trạng thái bằng khóa mới (ntl2-).
+  tao-trang.js: nhúng thêm giao-dien.js. chay-tat-ca.js: thêm phần 12 (đủ chữ cho 13 tiếng,
+  bài mẫu chạy đúng và thuần tiếng, báo lỗi được dịch). ghep.js và cau.js không đổi.
 - ghep.js: viết lại. Số và độ dài ghi bằng LEB128 (trước đây "nạp 100" ra -28, thân hàm dài
   hơn 127 byte thì hỏng). Chuẩn hóa NFC (gõ kiểu tổ hợp vẫn đúng). Thêm: biến cục bộ, nhiều
   hàm trong một bài, gọi hàm theo tên, báo lỗi số sai, tháo(), đọcNgược(), đổiVỏ().

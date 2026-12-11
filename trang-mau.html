@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ngôn ngữ trung lập</title>
-<meta name="claude:search" content="Trang chạy thử một ngôn ngữ lập trình nhiều tiếng: gõ chương trình bằng tiếng Việt, Anh, Nhật, Hàn hoặc Pháp và chạy ngay trên trình duyệt. Trang hiện lệnh tầng 3, dãy byte WebAssembly dạng hex hoặc bit, và đọc ngược mã máy ra chữ của tiếng khác. Giống một sân chơi lập trình (playground) hay trình biên dịch trực tuyến.">
+<title>Neutral Language</title>
+<meta name="claude:search" content="A playground for a programming language with 13 equal human languages: write a program in English, Vietnamese, Chinese, Arabic, Hindi, Russian, Japanese, Korean, Indonesian, Portuguese, French, German or Spanish and run it in the browser. The page shows layer 3 instructions, the WebAssembly bytes in hex or bits, and reads machine code back into any language.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -70,9 +70,9 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 <body>
 <header class="band">
   <div class="trong">
-    <h1>Ngôn ngữ trung lập</h1>
-    <p>Lõi là mã máy WebAssembly; mỗi tiếng chỉ là lớp hiển thị, ngang hàng nhau. Viết bằng tiếng nào cũng ra cùng một dãy byte. Chọn tiếng, sửa chương trình, bấm Chạy.</p>
-    <div class="tabs" id="tabs" role="group" aria-label="Chọn tiếng"></div>
+    <h1 data-k="title"></h1>
+    <p data-k="intro"></p>
+    <div class="tabs" id="tabs" role="group" data-k-aria="pick"></div>
   </div>
 </header>
 
@@ -80,28 +80,28 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
   <div class="trong lưới">
     <section class="thẻ">
       <div class="hàng">
-        <h2>Chương trình</h2>
+        <h2 data-k="program"></h2>
         <div class="đối">
-          <label for="mẫu">Bài mẫu</label>
+          <label for="mẫu" data-k="sample"></label>
           <select id="mẫu"></select>
         </div>
       </div>
-      <textarea id="mã" dir="ltr" spellcheck="false" aria-label="Mã chương trình"></textarea>
+      <textarea id="mã" dir="ltr" spellcheck="false" data-k-aria="codeLabel"></textarea>
       <div class="trạngthái" id="trạngthái" role="status"></div>
-      <p class="ghi">Có ngoặc { } là câu (tầng 1); không có là lệnh chữ (tầng 3), mỗi dòng một lệnh. Đổi tiếng thì từ khóa đổi theo, tên hàm và tên biến giữ nguyên.</p>
+      <p class="ghi" data-k="note"></p>
     </section>
 
     <section class="thẻ chạy">
       <div class="hàng">
-        <h2>Chạy</h2>
-        <div class="đối"><label for="hàm">Hàm</label><select id="hàm"></select></div>
+        <h2 data-k="run"></h2>
+        <div class="đối"><label for="hàm" data-k="fn"></label><select id="hàm"></select></div>
       </div>
       <div class="đối" id="đối"></div>
-      <div><button class="nút" id="nútchạy">Chạy</button></div>
-      <div class="kq" id="kq" aria-live="polite">–<small>kết quả</small></div>
+      <div><button class="nút" id="nútchạy" data-k="runBtn"></button></div>
+      <div class="kq" id="kq" aria-live="polite"></div>
       <div class="hàng" style="margin-top:6px">
-        <h2>Lệnh tầng 3</h2>
-        <div class="đối"><label for="đọcbằng">Đọc bằng</label><select id="đọcbằng"></select></div>
+        <h2 data-k="layer3"></h2>
+        <div class="đối"><label for="đọcbằng" data-k="readIn"></label><select id="đọcbằng"></select></div>
       </div>
       <pre id="tầng3" class="mono" dir="ltr"></pre>
     </section>
@@ -111,22 +111,22 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 <section class="band" style="padding-top:0">
   <div class="trong thẻ">
     <div class="hàng">
-      <h2 id="tiêuđềbyte">Mã máy</h2>
+      <h2 id="tiêuđềbyte" data-k="machine"></h2>
       <div class="đối">
         <button class="nhẹ" id="kiểuhex" aria-pressed="true">Hex</button>
         <button class="nhẹ" id="kiểubit" aria-pressed="false">Bit</button>
-        <button class="nhẹ" id="chép">Chép</button>
+        <button class="nhẹ" id="chép" data-k="copy"></button>
       </div>
     </div>
     <div class="chúgiải">
-      <span style="--c:var(--viền)">mở đầu</span><span style="--c:color-mix(in srgb,var(--trời) 35%,var(--bg))">kiểu</span>
-      <span style="--c:color-mix(in srgb,var(--trời) 55%,var(--bg))">danh sách hàm</span><span style="--c:color-mix(in srgb,var(--hồng) 45%,var(--bg))">tên xuất ra</span><span style="--c:var(--mã)">thân hàm</span>
+      <span style="--c:var(--viền)" data-k="lg1"></span><span style="--c:color-mix(in srgb,var(--trời) 35%,var(--bg))" data-k="lg2"></span>
+      <span style="--c:color-mix(in srgb,var(--trời) 55%,var(--bg))" data-k="lg3"></span><span style="--c:color-mix(in srgb,var(--hồng) 45%,var(--bg))" data-k="lg4"></span><span style="--c:var(--mã)" data-k="lg5"></span>
     </div>
-    <div class="băng mono" id="băng"></div>
+    <div class="băng mono" id="băng" dir="ltr"></div>
     <details>
-      <summary>Dán mã máy để đọc ngược</summary>
-      <textarea id="dán" style="min-height:120px" spellcheck="false" placeholder="00 61 73 6D 01 00 00 00 ... hoặc 00000000 01100001 ..."></textarea>
-      <div class="đối" style="margin-top:8px"><button class="nhẹ" id="nútdán">Đọc ngược vào ô chương trình</button><span id="trạngtháidán" class="trạngthái"></span></div>
+      <summary data-k="pasteSum"></summary>
+      <textarea id="dán" dir="ltr" style="min-height:120px" spellcheck="false"></textarea>
+      <div class="đối" style="margin-top:8px"><button class="nhẹ" id="nútdán" data-k="pasteBtn"></button><span id="trạngtháidán" class="trạngthái"></span></div>
     </details>
   </div>
 </section>
@@ -136,9 +136,8 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 </script>
 <script>
 {
-const G = mod["./ghep.js"], C = mod["./cau.js"];
-const TIẾNG = [["en","English"],["vi","Tiếng Việt"],["zh","中文"],["ar","العربية"],["hi","हिन्दी"],["ru","Русский"],["ja","日本語"],
-  ["ko","한국어"],["id","Bahasa Indonesia"],["pt","Português (Brasil)"],["fr","Français"],["de","Deutsch"],["es","Español"]];
+const G = mod["./ghep.js"], C = mod["./cau.js"], U = mod["./giao-dien.js"];
+const TIẾNG = U.TIẾNG;
 const gói = Object.fromEntries(TIẾNG.map(([m]) => [m, G.nạpGói(m)]));
 gói["@"] = {};   // không tiếng nào: mọi nghĩa hiện bằng số lệnh (@33, @4.127 ...)
 const VAI = { hàm:[0,1], biến:[0,2], nếu:[1,[4,127]], không_thì:[1,5], trả_về:[1,15], khi:[2,1] };
@@ -148,7 +147,8 @@ const từVai = (g, v) => G.từCủa(gói[g], ...VAI[v]);
 const làCâu = t => t.includes("{");
 const $ = id => document.getElementById(id);
 
-// Đổi tiếng cho văn bản: câu thì đổi từ khóa câu, lệnh tầng 3 thì đổi chữ đầu mỗi dòng
+// Mã người dùng tự viết: đổi tiếng thì chỉ đổi từ khóa, tên họ đặt giữ nguyên.
+// Câu thì đổi từ khóa câu, lệnh tầng 3 thì đổi chữ đầu mỗi dòng.
 function đổiTiếng(t, từ, sang) {
   if (từ === sang) return t;
   t = G.chuẩn(t);
@@ -159,92 +159,68 @@ function đổiTiếng(t, từ, sang) {
   })).join("\n");
 }
 
-const MẪU = [
-  { tên: "Giai thừa và Fibonacci", chạy: ["fib", [10]], mã:
-`hàm giaiThừa(n) {
-  biến kq = 1
-  khi (n > 1) { kq = kq * n; n = n - 1 }
-  trả_về kq
+let tiếng = "en", mẫuSố = 0, byte = null, dsHàm = [], xem = "hex", lầnChạy = 0, lỗiCuối = null, lỗiDán = null;
+const lưu = (k, v) => { try { localStorage.setItem("ntl2-" + k, v); } catch {} };
+const đọc = k => { try { return localStorage.getItem("ntl2-" + k); } catch { return null; } };
+const t = (k, p) => U.chữ(tiếng, k, p);
+const dịch = m => U.dịchLỗi(m, tiếng, gói[tiếng]);
+const bài = (i = mẫuSố, l = tiếng) => U.bàiMẫu(i, l, gói[l]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+$("tabs").innerHTML = TIẾNG.map(([m, tên, hướng]) => `<button data-t="${m}" lang="${m}" dir="${hướng}">${tên}<span class="từ">${từVai(m, "hàm")}</span></button>`).join("");
+
+// Viết lại mọi chữ trên trang bằng tiếng đang chọn
+function vẽChữ() {
+  const [, , hướng] = TIẾNG.find(x => x[0] === tiếng);
+  document.documentElement.lang = tiếng; document.documentElement.dir = hướng;
+  document.title = t("title");
+  for (const el of document.querySelectorAll("[data-k]")) el.textContent = t(el.dataset.k);
+  for (const el of document.querySelectorAll("[data-k-aria]")) el.setAttribute("aria-label", t(el.dataset.kAria));
+  $("dán").placeholder = `00 61 73 6D 01 00 00 00 ... ${t("or")} 00000000 01100001 ...`;
+  for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.t === tiếng);
+  $("mẫu").innerHTML = U.MẪU.map((_, i) => `<option value="${i}">${esc(bài(i).tên)}</option>`).join("");
+  $("mẫu").value = mẫuSố;
+  $("đọcbằng").innerHTML = TIẾNG.map(([m, tên]) => `<option value="${m}">${esc(tên)}</option>`).join("") + `<option value="@">${esc(t("onlyOps"))}</option>`;
+  $("đọcbằng").value = tiếng;
+  document.querySelector("footer .ghi").textContent = t("footer");
+  if (!$("kq").textContent) $("kq").innerHTML = `–<small>${esc(t("result"))}</small>`;
+  if (lỗiDán) $("trạngtháidán").textContent = t("error") + t("colon") + dịch(lỗiDán);
 }
 
-hàm fib(n) {
-  biến a = 0; biến b = 1; biến i = 0
-  khi (i < n) { biến t = a + b; a = b; b = t; i = i + 1 }
-  trả_về a
-}` },
-  { tên: "Nếu / không_thì", chạy: ["phânLoại", [-7]], mã:
-`hàm phânLoại(x) {
-  nếu (x < 0) { trả_về -1 }
-  không_thì nếu (x == 0) { trả_về 0 }
-  không_thì { trả_về 1 }
-}
-
-hàm lớnNhất(x, y) { trả_về nếu (x > y) { x } không_thì { y } }` },
-  { tên: "Ước chung lớn nhất", chạy: ["ước", [84, 36]], mã:
-`hàm ước(a, b) {
-  khi (b != 0) { biến t = a % b; a = b; b = t }
-  trả_về a
-}` },
-  { tên: "Hàm gọi lại chính nó", chạy: ["fibĐệQuy", [20]], mã:
-`hàm fibĐệQuy(n) {
-  nếu (n < 2) { trả_về n }
-  trả_về fibĐệQuy(n - 1) + fibĐệQuy(n - 2)
-}` },
-  { tên: "Tầng 3 viết tay", chạy: ["lớnNhất", [7, 3]], mã:
-`# mỗi dòng một lệnh, # là chú thích
-hàm lớnNhất 2
-lấy 0
-lấy 1
-lớn_hơn
-nếu
-  lấy 0
-không_thì
-  lấy 1
-hết
-hết` },
-];
-
-let tiếng = "vi", byte = null, dsHàm = [], xem = "hex", lầnChạy = 0;
-const lưu = (k, v) => { try { localStorage.setItem("ntl-" + k, v); } catch {} };
-const đọc = k => { try { return localStorage.getItem("ntl-" + k); } catch { return null; } };
-
-$("tabs").innerHTML = TIẾNG.map(([m, tên]) => `<button data-t="${m}" aria-pressed="${m === tiếng}">${tên}<span class="từ">${từVai(m, "hàm")}</span></button>`).join("");
-$("mẫu").innerHTML = MẪU.map((m, i) => `<option value="${i}">${m.tên}</option>`).join("");
-$("đọcbằng").innerHTML = TIẾNG.map(([m, tên]) => `<option value="${m}">${tên}</option>`).join("") + `<option value="@">Chỉ số lệnh (@)</option>`;
-
-function đặtTiếng(t) {
-  $("mã").value = đổiTiếng($("mã").value, tiếng, t);
-  tiếng = t; lưu("tiếng", t);
-  for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.t === t);
-  $("đọcbằng").value = t;
-  dịchLại();
+function đặtTiếng(mới) {
+  const cũ = tiếng, mã = G.chuẩn($("mã").value).trim();
+  // Còn nguyên bài mẫu thì thay bằng bài mẫu viết trọn bằng tiếng mới; mã tự viết thì chỉ đổi từ khóa
+  const làMẫu = mã === G.chuẩn(bài(mẫuSố, cũ).mã).trim();
+  tiếng = mới; lưu("tiếng", mới);
+  vẽChữ();
+  if (làMẫu) { const b = bài(); $("mã").value = b.mã; dịchLại(b.chạy); }
+  else { $("mã").value = đổiTiếng($("mã").value, cũ, mới); dịchLại(); }
 }
 
 function hiệnĐối(tênHàm, mặcĐịnh = []) {
   const h = dsHàm.find(x => x.tên === tênHàm); if (!h) { $("đối").innerHTML = ""; return; }
   $("đối").innerHTML = Array.from({ length: h.thamSố }, (_, i) =>
-    `<label for="đ${i}">đối ${i + 1}</label><input id="đ${i}" type="number" step="1" value="${mặcĐịnh[i] ?? 10}">`).join("");
+    `<label for="đ${i}">${esc(t("arg", { n: i + 1 }))}</label><input id="đ${i}" type="number" step="1" value="${esc(mặcĐịnh[i] ?? 10)}">`).join("");
 }
 
 function dịchLại(chọn) {
-  const t = $("mã").value; lưu("mã", t);
+  const mã = $("mã").value; lưu("mã", mã);
   try {
-    byte = làCâu(t) ? C.biênDịch(t, gói[tiếng]).byte : G.ghép(t, gói[tiếng]);
-    if (!WebAssembly.validate(byte)) throw new Error("Dãy byte sinh ra không hợp lệ");
+    byte = làCâu(mã) ? C.biênDịch(mã, gói[tiếng]).byte : G.ghép(mã, gói[tiếng]);
+    if (!WebAssembly.validate(byte)) throw new Error(t("badBytes"));
     const cũ = $("hàm").value;
     dsHàm = G.tháo(byte);
     $("hàm").innerHTML = dsHàm.map(h => `<option>${esc(h.tên)}</option>`).join("");
     const muốn = chọn?.[0] ?? (dsHàm.some(h => h.tên === cũ) ? cũ : dsHàm[0].tên);
     $("hàm").value = muốn; hiệnĐối(muốn, chọn?.[1] ?? giữĐối());
     $("trạngthái").className = "trạngthái đúng";
-    $("trạngthái").textContent = `Hợp lệ: ${byte.length} byte, ${dsHàm.length} hàm.`;
+    $("trạngthái").textContent = t("valid", { b: byte.length, f: dsHàm.length });
     vẽTầng3(); vẽBăng(); chạy();
   } catch (e) {
-    $("trạngthái").className = "trạngthái sai"; $("trạngthái").textContent = "Lỗi: " + e.message;
+    $("trạngthái").className = "trạngthái sai"; $("trạngthái").textContent = t("error") + t("colon") + dịch(e.message);
   }
 }
 function giữĐối() { return [...$("đối").querySelectorAll("input")].map(i => i.value); }
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 
 function vẽTầng3() { if (byte) $("tầng3").textContent = G.đọcNgược(byte, gói[$("đọcbằng").value]); }
 
@@ -257,7 +233,7 @@ function vẽBăng() {
     for (let k = đầu; k < i + cỡ; k++) lớp[k] = tên[b[đầu]] ?? "đầu";
     i += cỡ;
   }
-  $("tiêuđềbyte").textContent = `Mã máy: ${b.length} byte`;
+  $("tiêuđềbyte").textContent = t("machineN", { n: b.length });
   $("băng").innerHTML = b.map((x, k) => `<span class="ô ${lớp[k]}">${xem === "hex" ? x.toString(16).toUpperCase().padStart(2, "0") : x.toString(2).padStart(8, "0")}</span>`).join("");
 }
 
@@ -268,13 +244,13 @@ function chạy() {
   if (!byte) return;
   const h = $("hàm").value, số = ++lầnChạy;
   const kq = $("kq"); let w, a;
-  const hiện = (to, nhỏ) => { if (số !== lầnChạy) return; kq.innerHTML = `${esc(to)}<small>${esc(nhỏ)}</small>`; kq.classList.remove("mới"); void kq.offsetWidth; kq.classList.add("mới"); };
-  try { a = G.đốiSố(giữĐối(), (dsHàm.find(x => x.tên === h) || { thamSố: 0 }).thamSố, h); } catch (e) { hiện("Lỗi", e.message); return; }
-  try { w = new Worker(urlWorker); } catch { try { hiện(G.chạy(byte)[h](...a), `${h}(${a.join(", ")})`); } catch (e) { hiện("Lỗi khi chạy", G.lỗiChạy(e)); } return; }
-  const hẹn = setTimeout(() => { w.terminate(); hiện("Quá 2 giây", "có thể vòng khi không bao giờ dừng"); }, 2000);
+  const hiện = (to, nhỏ) => { if (số !== lầnChạy) return; kq.innerHTML = `<span dir="ltr">${esc(to)}</span><small>${esc(nhỏ)}</small>`; kq.classList.remove("mới"); void kq.offsetWidth; kq.classList.add("mới"); };
+  try { a = G.đốiSố(giữĐối(), (dsHàm.find(x => x.tên === h) || { thamSố: 0 }).thamSố, h); } catch (e) { hiện(t("error"), dịch(e.message)); return; }
+  try { w = new Worker(urlWorker); } catch { try { hiện(G.chạy(byte)[h](...a), `${h}(${a.join(", ")})`); } catch (e) { hiện(t("runErr"), dịch(G.lỗiChạy(e))); } return; }
+  const hẹn = setTimeout(() => { w.terminate(); hiện(t("timeout"), t("timeoutNote")); }, 2000);
   w.onmessage = e => { clearTimeout(hẹn); w.terminate();
     if ("ok" in e.data) hiện(e.data.ok, `${h}(${a.join(", ")})`);
-    else hiện("Lỗi khi chạy", G.lỗiChạy(e.data.lỗi)); };
+    else hiện(t("runErr"), dịch(G.lỗiChạy(e.data.lỗi))); };
   w.postMessage({ b: byte, h, a });
 }
 
@@ -282,7 +258,7 @@ let hẹnGõ;
 $("mã").addEventListener("input", () => { clearTimeout(hẹnGõ); hẹnGõ = setTimeout(() => dịchLại(), 300); });
 $("mã").addEventListener("keydown", e => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); document.execCommand("insertText", false, "  "); } });
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) đặtTiếng(b.dataset.t); });
-$("mẫu").addEventListener("change", () => { const m = MẪU[$("mẫu").value]; $("mã").value = đổiTiếng(m.mã, "vi", tiếng); dịchLại(m.chạy); });
+$("mẫu").addEventListener("change", () => { mẫuSố = +$("mẫu").value; lưu("mẫu", mẫuSố); const b = bài(); $("mã").value = b.mã; dịchLại(b.chạy); });
 $("hàm").addEventListener("change", () => { hiệnĐối($("hàm").value); chạy(); });
 $("đối").addEventListener("input", () => { clearTimeout(hẹnGõ); hẹnGõ = setTimeout(chạy, 250); });
 $("nútchạy").addEventListener("click", chạy);
@@ -292,29 +268,31 @@ for (const [id, k] of [["kiểuhex", "hex"], ["kiểubit", "bit"]]) $(id).addEve
 });
 $("chép").addEventListener("click", async () => {
   if (!byte) return;
-  try { await navigator.clipboard.writeText(xem === "hex" ? G.hex(byte) : G.bit(byte)); $("chép").textContent = "Đã chép"; }
-  catch { $("chép").textContent = "Không chép được"; }
-  setTimeout(() => $("chép").textContent = "Chép", 1500);
+  try { await navigator.clipboard.writeText(xem === "hex" ? G.hex(byte) : G.bit(byte)); $("chép").textContent = t("copied"); }
+  catch { $("chép").textContent = t("copyFail"); }
+  setTimeout(() => $("chép").textContent = t("copy"), 1500);
 });
 $("nútdán").addEventListener("click", () => {
   try {
     const b = G.đọcMãMáy($("dán").value);
-    if (!WebAssembly.validate(b)) throw new Error("Đây không phải mô-đun WebAssembly hợp lệ");
-    $("mã").value = G.đọcNgược(b, gói[tiếng]); $("trạngtháidán").className = "trạngthái đúng"; $("trạngtháidán").textContent = `Đọc được ${b.length} byte.`;
+    if (!WebAssembly.validate(b)) throw new Error(t("notWasm"));
+    $("mã").value = G.đọcNgược(b, gói[tiếng]); lỗiDán = null;
+    $("trạngtháidán").className = "trạngthái đúng"; $("trạngtháidán").textContent = t("readOk", { n: b.length });
     dịchLại();
-  } catch (e) { $("trạngtháidán").className = "trạngthái sai"; $("trạngtháidán").textContent = "Lỗi: " + e.message; }
+  } catch (e) { lỗiDán = e.message; $("trạngtháidán").className = "trạngthái sai"; $("trạngtháidán").textContent = t("error") + t("colon") + dịch(e.message); }
 });
 
-// Mở trang: lấy lại bài đang viết dở, nếu không có thì bài mẫu đầu tiên
-const tiếngCũ = đọc("tiếng"), mãCũ = đọc("mã");
-if (tiếngCũ && gói[tiếngCũ]) { tiếng = tiếngCũ; for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.t === tiếng); $("đọcbằng").value = tiếng; }
-else $("đọcbằng").value = "vi";
+// Mở trang: tiếng Anh nếu chưa chọn lần nào; lấy lại bài đang viết dở nếu có
+const tiếngCũ = đọc("tiếng"), mãCũ = đọc("mã"), mẫuCũ = +đọc("mẫu");
+if (tiếngCũ && gói[tiếngCũ] && tiếngCũ !== "@") tiếng = tiếngCũ;
+if (mẫuCũ >= 0 && mẫuCũ < U.MẪU.length) mẫuSố = mẫuCũ;
+vẽChữ();
 if (mãCũ) { $("mã").value = mãCũ; dịchLại(); }
-else { $("mã").value = đổiTiếng(MẪU[0].mã, "vi", tiếng); dịchLại(MẪU[0].chạy); }
+else { const b = bài(); $("mã").value = b.mã; dịchLại(b.chạy); }
 }
 </script>
 <footer class="band" style="padding-top:0">
-  <div class="trong"><p class="ghi">Bản nháp để học, không thay thế ngôn ngữ nào. Đứng trên vai WebAssembly, Unicode và những người đã đưa lập trình về tiếng mẹ đẻ: Hedy, Scratch, 易语言, 文言, قلب, எழில், Portugol, PSeInt... Từ ngữ các tiếng còn có thể chưa tự nhiên; mọi góp ý đều quý. Giấy phép MIT.</p></div>
+  <div class="trong"><p class="ghi"></p></div>
 </footer>
 </body>
 </html>
