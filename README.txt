@@ -13,6 +13,12 @@ Danh sách nghĩa nằm ở LÕI trong ghep.js, không nằm trong gói nào.
 Gói nào thiếu tên cho một nghĩa thì nghĩa đó hiện bằng tên trung lập: @ và số lệnh
 (@33, @4.127, @0:1). Viết thẳng @33 cũng ghép được, không cần gói nào:  vi-du/cong.so.lenh
 
+Đôi lời của người làm
+---------------------
+Những điều trong đây chắc ai cũng thừa biết. Tôi làm lúc rảnh, phần lớn để học hỏi, nên có chỗ
+còn dư thừa. Nói thật, đi tiếp cho đủ thì khó và mệt hơn nhiều, vì phần nặng nhất là thư viện,
+tài liệu và cộng đồng, chứ không phải từ khóa. Nhìn chung, tiếng Anh vẫn tuyệt vời.
+
 Lời cảm ơn
 ----------
 Dự án này đứng trên vai những người đi trước. Nó là một bản nháp để học và thử ý tưởng,
@@ -177,6 +183,7 @@ Những gì ngày 2 và 3 đã đổi trong file cũ
 -----------------------------------------
 - Thêm README.md: giới thiệu ngắn bằng tiếng Anh, có mục dự án tương tự.
 - README.txt: thêm link trang chạy thử ở đầu. trang-mau.html: căn đều hai bên các đoạn chữ.
+- README.txt và README.md: thêm mục "Đôi lời của người làm".
 - Trang chạy thử thuần một tiếng: thêm giao-dien.js. Trang mở bằng tiếng Anh; chọn tiếng nào thì
   chữ trên trang, tên bài mẫu, tên hàm, tên biến, chú thích và câu báo lỗi đều bằng tiếng đó,
   không pha tiếng khác. Mã tự viết thì đổi tiếng chỉ đổi từ khóa, tên người viết đặt giữ nguyên.

@@ -77,6 +77,10 @@ Not yet: strings, arrays, floating point, printing to the screen.
 
 This is a first draft for learning. It is not meant to replace any language or tool.
 
+## A note from the author
+
+Most people probably know all of this already. I built it in my spare time, mostly to learn, so some parts may be more than needed. Honestly, taking it further would be hard and tiring, because the heavy part is libraries, documentation and community, not keywords. All in all, English is still wonderful.
+
 ## Related projects
 
 The wish to code in your own language is old, and many people have built it well, each in their own way. This project differs mainly in its method: words map directly to WebAssembly opcodes, with no intermediate language, and machine code reads back into any pack.
