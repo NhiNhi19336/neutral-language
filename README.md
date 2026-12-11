@@ -81,6 +81,11 @@ This is a first draft for learning. It is not meant to replace any language or t
 
 Most people probably know all of this already. I built it in my spare time, mostly to learn, so some parts may be more than needed. Honestly, taking it further would be hard and tiring, because the heavy part is libraries, documentation and community, not keywords. All in all, English is still wonderful.
 
+Most of us share the same feeling, don't we:
+
+> "If I have seen further, it is by standing on the shoulders of giants."
+> (Isaac Newton, letter to Robert Hooke, 1675)
+
 ## Related projects
 
 The wish to code in your own language is old, and many people have built it well, each in their own way. This project differs mainly in its method: words map directly to WebAssembly opcodes, with no intermediate language, and machine code reads back into any pack.

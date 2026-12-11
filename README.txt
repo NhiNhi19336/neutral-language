@@ -19,6 +19,10 @@ Những điều trong đây chắc ai cũng thừa biết. Tôi làm lúc rảnh
 còn dư thừa. Nói thật, đi tiếp cho đủ thì khó và mệt hơn nhiều, vì phần nặng nhất là thư viện,
 tài liệu và cộng đồng, chứ không phải từ khóa. Nhìn chung, tiếng Anh vẫn tuyệt vời.
 
+Hầu hết chúng ta đều có cảm hứng như thế phải không:
+"Nếu tôi nhìn xa hơn người khác, đó là nhờ đứng trên vai những người khổng lồ."
+(Isaac Newton, thư gửi Robert Hooke, 1675)
+
 Lời cảm ơn
 ----------
 Dự án này đứng trên vai những người đi trước. Nó là một bản nháp để học và thử ý tưởng,
@@ -183,7 +187,7 @@ Những gì ngày 2 và 3 đã đổi trong file cũ
 -----------------------------------------
 - Thêm README.md: giới thiệu ngắn bằng tiếng Anh, có mục dự án tương tự.
 - README.txt: thêm link trang chạy thử ở đầu. trang-mau.html: căn đều hai bên các đoạn chữ.
-- README.txt và README.md: thêm mục "Đôi lời của người làm".
+- README.txt và README.md: thêm mục "Đôi lời của người làm", có câu của Isaac Newton.
 - Trang chạy thử thuần một tiếng: thêm giao-dien.js. Trang mở bằng tiếng Anh; chọn tiếng nào thì
   chữ trên trang, tên bài mẫu, tên hàm, tên biến, chú thích và câu báo lỗi đều bằng tiếng đó,
   không pha tiếng khác. Mã tự viết thì đổi tiếng chỉ đổi từ khóa, tên người viết đặt giữ nguyên.
