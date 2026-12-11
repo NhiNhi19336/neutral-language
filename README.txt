@@ -188,6 +188,8 @@ Những gì ngày 2 và 3 đã đổi trong file cũ
 - Thêm README.md: giới thiệu ngắn bằng tiếng Anh, có mục dự án tương tự.
 - README.txt: thêm link trang chạy thử ở đầu. trang-mau.html: căn đều hai bên các đoạn chữ.
 - README.txt và README.md: thêm mục "Đôi lời của người làm", có câu của Isaac Newton.
+- Thêm .gitattributes: đánh dấu choi-thu.html là tệp sinh ra, để thanh ngôn ngữ trên GitHub
+  không đếm trùng mã JavaScript nhúng trong trang thành HTML.
 - Trang chạy thử thuần một tiếng: thêm giao-dien.js. Trang mở bằng tiếng Anh; chọn tiếng nào thì
   chữ trên trang, tên bài mẫu, tên hàm, tên biến, chú thích và câu báo lỗi đều bằng tiếng đó,
   không pha tiếng khác. Mã tự viết thì đổi tiếng chỉ đổi từ khóa, tên người viết đặt giữ nguyên.
