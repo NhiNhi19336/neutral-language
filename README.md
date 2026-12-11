@@ -14,6 +14,7 @@ Each meaning ("get a local", "set", "add", "if") is a WebAssembly opcode number.
 
 So:
 
+- **Any language can be added.** The 13 in this repo are samples; a new language is one small JSON file, with no change to the compiler.
 - **The same program in any of 13 languages compiles to the same machine instructions.** Only the names the writer chose (function and variable names) can differ; with the same names, the bytes are identical. The tests check this.
 - **Machine code reads back into any language.** Paste the bytes and read them as Vietnamese, Arabic, Hindi or any other pack.
 - **A missing word is never borrowed from another language.** If a pack has no word for a meaning, it shows as a neutral name: `@` plus the opcode, such as `@33`. You can write a whole program in `@` names with no pack at all.
@@ -48,7 +49,9 @@ Function and variable names belong to the writer, not to any pack.
 
 ## Languages
 
-English, Tiếng Việt, 中文, العربية, हिन्दी, Русский, 日本語, 한국어, Bahasa Indonesia, Português (Brasil), Français, Deutsch, Español.
+These 13 are only samples, not a limit. Any human language can be added the same way: one JSON file that gives a word to each opcode number. The compiler does not change.
+
+The samples: English, Tiếng Việt, 中文, العربية, हिन्दी, Русский, 日本語, 한국어, Bahasa Indonesia, Português (Brasil), Français, Deutsch, Español.
 
 The words were chosen from common programming teaching material and are surely not always natural. **Native speakers are very welcome to correct them**: each language is one small JSON file.
 

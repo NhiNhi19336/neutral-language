@@ -10,6 +10,8 @@ Lõi là quy ước chung của mã máy: mỗi nghĩa (lấy, gán, cộng, n�
 WebAssembly. Không có bản gốc bằng tiếng nào để dịch ra. Tiếng Việt, tiếng Anh, tiếng Nhật...
 đều chỉ là lớp hiển thị, ngang hàng nhau: "gán", "set", "置く" cùng trỏ thẳng tới lệnh 33.
 Danh sách nghĩa nằm ở LÕI trong ghep.js, không nằm trong gói nào.
+13 tiếng có sẵn chỉ là mẫu, không phải giới hạn: tiếng nào cũng thêm được, chỉ cần một tệp
+goi/<mã-tiếng>.json gán chữ cho số lệnh, không phải sửa trình biên dịch (xem "Thêm một tiếng mới").
 Gói nào thiếu tên cho một nghĩa thì nghĩa đó hiện bằng tên trung lập: @ và số lệnh
 (@33, @4.127, @0:1). Viết thẳng @33 cũng ghép được, không cần gói nào:  vi-du/cong.so.lenh
 
@@ -205,6 +207,7 @@ Những gì ngày 2 và 3 đã đổi trong file cũ
   số nhiều (en, ar, ru, pt, fr, de, es). README.md và README.txt: ví dụ fib dùng tên theo tiếng;
   nói rõ cùng một bài thì ra cùng dãy lệnh, chỉ phần tên do người viết đặt là khác;
   số phép thử ngẫu nhiên ghi đúng là khoảng 12.600, một hạt giống cố định.
+- README.md và README.txt: nói rõ 13 tiếng chỉ là mẫu, tiếng nào cũng thêm được bằng một tệp JSON.
 - ghep.js: viết lại. Số và độ dài ghi bằng LEB128 (trước đây "nạp 100" ra -28, thân hàm dài
   hơn 127 byte thì hỏng). Chuẩn hóa NFC (gõ kiểu tổ hợp vẫn đúng). Thêm: biến cục bộ, nhiều
   hàm trong một bài, gọi hàm theo tên, báo lỗi số sai, tháo(), đọcNgược(), đổiVỏ().
