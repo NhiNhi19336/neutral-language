@@ -1,11 +1,10 @@
 <h1 align="center">Neutral Language</h1>
 
 <p align="center">
-  <a href="https://github.com/NhiNhi19336/neutral-language/actions/workflows/test.yml"><img src="https://github.com/NhiNhi19336/neutral-language/actions/workflows/test.yml/badge.svg" alt="tests"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
-  <img src="https://img.shields.io/badge/node-%3E%3D18-339933.svg" alt="Node 18+">
-  <img src="https://img.shields.io/badge/dependencies-0-brightgreen.svg" alt="no dependencies">
-  <img src="https://img.shields.io/badge/languages-13%20samples-orange.svg" alt="13 sample languages">
+  <a href="https://github.com/NhiNhi19336/neutral-language/actions/workflows/node-18.yml"><img src="https://github.com/NhiNhi19336/neutral-language/actions/workflows/node-18.yml/badge.svg" alt="Node 18"></a>
+  <a href="https://github.com/NhiNhi19336/neutral-language/actions/workflows/node-22.yml"><img src="https://github.com/NhiNhi19336/neutral-language/actions/workflows/node-22.yml/badge.svg" alt="Node 22"></a>
+  <a href="https://github.com/NhiNhi19336/neutral-language/actions/workflows/same-bytes.yml"><img src="https://github.com/NhiNhi19336/neutral-language/actions/workflows/same-bytes.yml/badge.svg" alt="13 languages, same bytes"></a>
+  <a href="https://github.com/NhiNhi19336/neutral-language/actions/workflows/zero-deps.yml"><img src="https://github.com/NhiNhi19336/neutral-language/actions/workflows/zero-deps.yml/badge.svg" alt="0 dependencies"></a>
 </p>
 
 <p align="justify">

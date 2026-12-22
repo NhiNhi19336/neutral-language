@@ -1,4 +1,4 @@
-name: tests
+name: 0 dependencies
 
 on:
   push:
@@ -9,14 +9,11 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  check:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node: [18, 22]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
-      - run: node chay-tat-ca.js
+          node-version: 22
+      - run: node .github/kiem/khong-phu-thuoc.js
