@@ -1,3 +1,5 @@
+<img align="right" width="96" src="docs/mat-cuoi.svg" alt="smiley">
+
 <h1 align="center">Neutral Language</h1>
 
 <p align="center">
