@@ -97,7 +97,7 @@ These 13 are only samples, not a limit. Any human language can be added the same
 </p>
 
 <p align="center">
-English · Tiếng Việt · 中文 · العربية · हिन्दी · Русский · 日本語 · 한국어 · Bahasa Indonesia · Português (Brasil) · Français · Deutsch · Español
+English · Tiếng Việt · 中文 · العربية · हिन्दी · Русский · 日本語 · 한국어 · Bahasa Indonesia · Português (Brasil) · Français · Deutsch · Español or 13+ Languages.
 </p>
 
 <p align="justify">
