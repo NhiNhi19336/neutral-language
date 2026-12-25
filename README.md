@@ -35,7 +35,7 @@ Each meaning ("get a local", "set", "add", "if") is a WebAssembly opcode number.
 - <p align="justify"><b>A missing word is never borrowed from another language.</b> If a pack has no word for a meaning, it shows as a neutral name: <code>@</code> plus the opcode, such as <code>@33</code>. You can write a whole program in <code>@</code> names with no pack at all.</p>
 - <p align="justify">If you're bored with life and choose violence, we even support: <code>@96 _() { @15 1214849313 }</code></p>
 
-The same function in three of the 13 languages:
+The same function in three of the 13+ languages when u free:
 
 ```
 fn fibonacci(number) {
